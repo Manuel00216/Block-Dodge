@@ -1,0 +1,520 @@
+fileFormatVersion: 2
+guid: 112d8eacfcd20874680b3fef807d7a82
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5949089148362887785
+    second: BlockDodgeTitle_0
+  - first:
+      213: -2846276568707238224
+    second: BlockDodgeTitle_1
+  - first:
+      213: 5263735642052591492
+    second: BlockDodgeTitle_2
+  - first:
+      213: 3917017052259387083
+    second: BlockDodgeTitle_3
+  - first:
+      213: 8563891445950489043
+    second: BlockDodgeTitle_4
+  - first:
+      213: 5699830547061101347
+    second: BlockDodgeTitle_5
+  - first:
+      213: -1376488972865180364
+    second: BlockDodgeTitle_6
+  - first:
+      213: -185753479250628483
+    second: BlockDodgeTitle_7
+  - first:
+      213: -5084375210682541298
+    second: BlockDodgeTitle_8
+  - first:
+      213: 1555552605682854736
+    second: BlockDodgeTitle_9
+  - first:
+      213: -9181449522841499039
+    second: BlockDodgeTitle_10
+  - first:
+      213: 8029782612293396273
+    second: BlockDodgeTitle_11
+  - first:
+      213: 1861238911493833985
+    second: BlockDodgeTitle_12
+  - first:
+      213: 232984066952650621
+    second: BlockDodgeTitle_13
+  - first:
+      213: 147675868060207417
+    second: BlockDodgeTitle_14
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: BlockDodgeTitle_0
+      rect:
+        serializedVersion: 2
+        x: 349
+        y: 963
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79de2be60f6907da0800000000000000
+      internalID: -5949089148362887785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeTitle_1
+      rect:
+        serializedVersion: 2
+        x: 1058
+        y: 954
+        width: 15
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b6ffad7a8eff78d0800000000000000
+      internalID: -2846276568707238224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeTitle_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1586
+        height: 949
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48f7b109dab8c0940800000000000000
+      internalID: 5263735642052591492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeTitle_3
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 919
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc6811b714a0c5630800000000000000
+      internalID: 3917017052259387083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeTitle_4
+      rect:
+        serializedVersion: 2
+        x: 937
+        y: 912
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d1a2ea85ed09d670800000000000000
+      internalID: 8563891445950489043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeTitle_5
+      rect:
+        serializedVersion: 2
+        x: 1300
+        y: 915
+        width: 8
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3235f7dfeadd91f40800000000000000
+      internalID: 5699830547061101347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeTitle_6
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 657
+        width: 6
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43de027729ab5ece0800000000000000
+      internalID: -1376488972865180364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeTitle_7
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 171
+        width: 8
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d70397dd1321c6df0800000000000000
+      internalID: -185753479250628483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeTitle_8
+      rect:
+        serializedVersion: 2
+        x: 457
+        y: 31
+        width: 23
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0b177e1faba079b0800000000000000
+      internalID: -5084375210682541298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeTitle_9
+      rect:
+        serializedVersion: 2
+        x: 671
+        y: 21
+        width: 25
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05be82b6ade669510800000000000000
+      internalID: 1555552605682854736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeTitle_10
+      rect:
+        serializedVersion: 2
+        x: 928
+        y: 37
+        width: 21
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16a4adbed40f49080800000000000000
+      internalID: -9181449522841499039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeTitle_11
+      rect:
+        serializedVersion: 2
+        x: 966
+        y: 27
+        width: 27
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1372b550eb48f6f60800000000000000
+      internalID: 8029782612293396273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeTitle_12
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 15
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10589b1cde274d910800000000000000
+      internalID: 1861238911493833985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeTitle_13
+      rect:
+        serializedVersion: 2
+        x: 1140
+        y: 15
+        width: 16
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7fd90546c9bb3300800000000000000
+      internalID: 232984066952650621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeTitle_14
+      rect:
+        serializedVersion: 2
+        x: 1330
+        y: 19
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93940a96b66ac0200800000000000000
+      internalID: 147675868060207417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      BlockDodgeTitle_0: -5949089148362887785
+      BlockDodgeTitle_1: -2846276568707238224
+      BlockDodgeTitle_10: -9181449522841499039
+      BlockDodgeTitle_11: 8029782612293396273
+      BlockDodgeTitle_12: 1861238911493833985
+      BlockDodgeTitle_13: 232984066952650621
+      BlockDodgeTitle_14: 147675868060207417
+      BlockDodgeTitle_2: 5263735642052591492
+      BlockDodgeTitle_3: 3917017052259387083
+      BlockDodgeTitle_4: 8563891445950489043
+      BlockDodgeTitle_5: 5699830547061101347
+      BlockDodgeTitle_6: -1376488972865180364
+      BlockDodgeTitle_7: -185753479250628483
+      BlockDodgeTitle_8: -5084375210682541298
+      BlockDodgeTitle_9: 1555552605682854736
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

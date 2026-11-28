@@ -2,15 +2,15 @@
 
 ## Current phase
 
-Phase 9 is implemented and checked in Unity 6000.3.23f1. The Android APK includes the animal inventory, Endless difficulty and power-ups, 5-gem revive steps, the expanded Settings menu, and Exit.
+The November 29 UI checkpoint is approved in Unity 6000.3.23f1. It includes the five-second startup, themed menus, the animated Endless Run screens, and the continuous 40-level Mission map with fog, crossings, and a themed locked-level dialog.
 
 ## Resume here
 
-1. Reconnect the realme RMX3263 and install `Builds/Android/BlockDodge.apk` as an update so the existing Mission progress stays on the phone.
-2. Open Mission and confirm previously earned stars and level unlocks. Then open Settings, change an option, and confirm it is still selected after reopening the app.
+1. Install the November 29 APK on the realme RMX3263 as an update. Check that the Jungle at Dusk poster is visible for five seconds and fades to the themed main menu. Check the saved stars, gem count, and all five menu buttons on the device.
+2. Open Mission and check scrolling, world shortcuts, fog, and the locked-level dialog. Confirm previously earned stars and level unlocks. Then open Settings, change an option, and confirm it is still selected after reopening the app.
 3. Try Endless Easy, Normal, and Hard. Reach 30 dodges to see the first sector change. Check the pacing, pickups, and that the first revive costs 5 gems and the second costs 10. Buy and equip an animal when enough gems are available.
 
-The latest APK built successfully on 2026-11-28 and is available locally. The phone disconnected before installation of this build.
+The previous Android build is installed on the realme. The November 29 checkpoint is ready for Android build and installation.
 
 ## Completed
 
@@ -96,3 +96,21 @@ The latest APK built successfully on 2026-11-28 and is available locally. The ph
 2026-11-28 — Changed Endless revive prices to 5, 10, 15, 20 and 25 gems, with a 5-gem increase for each revive and a reset to 5 when a new run starts. Expanded Settings to include sound effects for pickups, impacts, clears and revives, left and right control hints, and steady hazard warnings. Vibration and keep-screen-awake controls are available in the same menu.
 
 2026-11-28 — Unity Play Mode confirmed that all five switches save, sound effects can mute and resume, control hints appear during Mission and Endless gameplay, and steady warnings apply. Paid for the first five revives using a temporary balance, checked that the 30-gem offer was blocked when unaffordable, and confirmed the price reset on a new run. Restored the desktop playtest preferences afterward. Built the refreshed Android APK.
+
+2026-11-28 — Added Jungle at Dusk as the first build scene. Pig bobs and blinks while fireflies and mist drift. The gold bar follows the menu scene load over a five-second display window, then the poster fades into the menu. In the 720 × 1280 Unity preview, the menu scene activated at 5.007 seconds with a full bar, and the overlay cleared after the fade. Built the startup update for Android. Phone verification is pending.
+
+2026-11-28 — Carried Jungle at Dusk into the main menu with a gold Mission card, teal Endless Run card, side-by-side Inventory and Settings buttons, and Exit at the bottom. The illustrated title and Pig sit above the controls beside the saved star and gem totals. Added a brief entrance fade and button press feedback. Unity verified five distinct tap areas inside the safe area at 480 × 800, 720 × 1280, and 720 × 1600. Pointer events opened Mission, Endless, Inventory, and Settings and returned to the new menu.
+
+2026-11-28 — Added Pig's idle bob and blink, drifting fireflies, a staggered button entrance, an opening chime, and button tap sounds to the themed main menu. The audio follows the saved Sound Effects setting. Unity confirmed the separate blink frame, moving artwork, staggered buttons, and both enabled and muted menu audio.
+
+2026-11-28 — Added a gentle idle float to all five menu buttons. The artwork moves inside fixed touch areas. Unity checked all five buttons at different points in the motion cycle and confirmed that their tap areas stayed in place, the artwork stayed inside those areas, and the existing navigation and audio still worked.
+
+2026-11-28 — Changed the main menu buttons to lift and brighten on mouse hover, then settle when the cursor leaves. Touch uses a press animation. Unity checked all five buttons for the hover transition, return to rest, and fixed touch areas.
+
+2026-11-29 — Restyled Inventory and Settings to use the Jungle at Dusk backdrop, dark rounded panels, cream labels and gold accents. The character collection keeps its existing prices, wallet, ownership and equip saves; locked animals have dimmed portraits with padlock badges, and only the equipped portrait idles. Added a clipped, scrollable character grid for shorter screens. Settings use individual large tap rows with animated switch tracks, retain their existing saved options, and keep the existing sound-effects behavior. Shared desktop hover lift, touch press feedback and menu tap sound now apply across both screens. In Unity at 720 × 1280, checked the screen layouts, all six locked badges, equipped portrait movement, hover/press/reset scales, Settings switch movement and saving, and Back to Menu navigation. Restored the original Settings preference after the click check; no character purchase was made. Android build and phone checks remain pending.
+
+2026-11-29 — Restyled the Endless Run picker and ready screen in a restrained Neon Void theme. The picker has only Easy, Normal and Hard cards plus a short pace tip; its cards no longer show best scores. The ready screen changes its opening description and saved personal best for each selected difficulty, keeps the power-up hint, and uses prominent Play, Change Difficulty and Main Menu buttons. Per-difficulty bests remain on the Endless gameplay HUD. Reused the same tap sound, mouse hover lift, touch press and star twinkle. Unity Play Mode checked all three difficulty-to-ready transitions and their copy/best values, the shared button animations, Play/Change Difficulty/Main Menu navigation, and the picker at 720 × 1280. Restored the selected difficulty preference after the transition checks. No Android build or phone install has been performed for this update.
+
+2026-11-29 — Reviewed the supplied Mission map video and replaced the four static level grids with one vertical trail from Jungle level 1 through Volcano level 40. The video informed the winding route, themed scenery between regions, and fixed navigation. Added original landscape artwork with open space for the trail, plus moving foliage and fireflies, snow and frost, drifting sand and heat shimmer, and lava flow, smoke, and embers. The map opens near the next unfinished level, shows saved stars, and keeps locked regions available to preview. World shortcuts scroll to their sections, and dismissing a locked level restores the previous map position. Unity Play Mode at 720 × 1280 confirmed all 40 nodes, all four landscapes, scrolling in both directions, a world shortcut, the locked-level return, and the unlocked level preview. Saved stars stayed at 12 during the check. Phone performance remains to be measured.
+
+2026-11-29 — Approved UI checkpoint. The startup plays for five seconds. The Endless Run picker and ready screen share a gently moving bat-hero Pig backdrop, and ready screens show difficulty, best score, and one control hint. The Mission map has three illustrated biome crossings, animated fog over locked worlds, and padlocks on locked nodes. Adjacent level centers have about 30% more vertical spacing. The new locked-level dialog shows the world or level requirement, dismisses at the same scroll position, and offers a shortcut to the next playable level. Unity confirmed the map retains 40 nodes and checked the dialog actions. The user reported the desktop version passed.

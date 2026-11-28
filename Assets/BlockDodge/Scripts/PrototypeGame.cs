@@ -99,7 +99,7 @@ namespace BlockDodge
             ("Fox", 60), ("Rabbit", 75), ("Bear", 90), ("Raccoon", 110), ("Frog", 140)
         };
         private const string EquippedCharacterKey = "BlockDodge.EquippedSkin";
-        private static readonly string[] EndlessDifficultyNames = { "EASY", "NORMAL", "HARD" };
+        private static readonly string[] EndlessDifficultyNames = { "Easy", "Normal", "Hard" };
         private static readonly string[] EndlessSectorNames =
         {
             "NEON STATION", "SKYRAIL HEIGHTS", "FLUX FACTORY", "PRISM HARBOR", "REACTOR CORE", "STARDUST TUNNEL"
@@ -200,6 +200,7 @@ namespace BlockDodge
             foreach (Sprite sprite in Resources.LoadAll<Sprite>("BlockDodge/Animals"))
                 characterSprites.Add(sprite.name, sprite);
             endlessDifficulty = Mathf.Clamp(PlayerPrefs.GetInt("BlockDodge.Endless.Difficulty", 0), 0, EndlessDifficultyNames.Length - 1);
+            seenPowerupHints = PlayerPrefs.GetInt(SeenPowerupHintsKey, 0);
             LoadGameplaySettings();
             SetupWorld();
             SetupGameplayAudio();
@@ -469,17 +470,9 @@ namespace BlockDodge
             ApplyWorldTheme(0);
             ClearRunObjects();
             ClearOverlay();
-            overlay.GetComponent<UnityEngine.UI.Image>().color = new Color(worldOverlayColor.r, worldOverlayColor.g, worldOverlayColor.b, 0.92f);
+            overlay.GetComponent<UnityEngine.UI.Image>().color = MenuNight;
             overlay.SetActive(true);
-            RectTransform rect = overlay.GetComponent<RectTransform>();
-            MakeText(rect, "MainTitle", "BLOCK DODGE", 76, new Vector2(0.07f, 0.80f), new Vector2(0.93f, 0.92f));
-            MakeText(rect, "MainDetails", "40 MISSIONS  |  ENDLESS SURVIVAL\n" + TotalStars + " / 120 STARS   •   " + cosmeticGems + " GEMS",
-                32, new Vector2(0.06f, 0.70f), new Vector2(0.94f, 0.79f));
-            MakeButton(rect, "MissionButton", "MISSION", new Vector2(0.18f, 0.56f), new Vector2(0.82f, 0.65f), StartMission);
-            MakeButton(rect, "EndlessButton", "ENDLESS RUN", new Vector2(0.18f, 0.44f), new Vector2(0.82f, 0.53f), ShowEndlessDifficulty);
-            MakeButton(rect, "InventoryButton", "INVENTORY", new Vector2(0.18f, 0.32f), new Vector2(0.82f, 0.41f), ShowInventory);
-            MakeButton(rect, "SettingsButton", "SETTINGS", new Vector2(0.18f, 0.20f), new Vector2(0.82f, 0.29f), ShowSettings);
-            MakeButton(rect, "ExitButton", "EXIT", new Vector2(0.18f, 0.08f), new Vector2(0.82f, 0.17f), ExitGame);
+            BuildMainMenu(overlay.GetComponent<RectTransform>());
         }
 
         private void ExitGame()
@@ -507,21 +500,23 @@ namespace BlockDodge
             ApplyWorldTheme(EndlessThemeIndex);
             state = State.EndlessSelect;
             ClearRunObjects();
-            ClearOverlay();
-            overlay.GetComponent<UnityEngine.UI.Image>().color = new Color(worldOverlayColor.r, worldOverlayColor.g, worldOverlayColor.b, 0.96f);
-            overlay.SetActive(true);
             RectTransform rect = overlay.GetComponent<RectTransform>();
-            MakeText(rect, "EndlessTitle", "ENDLESS RUN", 72, new Vector2(0.08f, 0.82f), new Vector2(0.92f, 0.92f));
-            MakeText(rect, "EndlessTheme", "NEON VOID  •  CHOOSE YOUR CHALLENGE", 30, new Vector2(0.06f, 0.74f), new Vector2(0.94f, 0.81f));
+            BeginNeonVoidSubpage(rect);
+            var tip = MakeMenuLabel(rect, "Endless Run Tip", "The longer you survive, the faster it gets.", 27, MenuCream,
+                new Vector2(0.06f, 0.837f), new Vector2(0.94f, 0.881f));
+            tip.fontSizeMin = 20;
             for (int i = 0; i < EndlessDifficultyNames.Length; i++)
             {
                 int difficulty = i;
-                float top = 0.67f - i * 0.15f;
-                string label = EndlessDifficultyNames[i] + "   •   BEST " + EndlessBestFor(i) + "\n" + EndlessStartDescriptions[i];
-                MakeButton(rect, "EndlessDifficulty" + i, label, new Vector2(0.13f, top - 0.10f), new Vector2(0.87f, top),
+                float top = 0.82f - i * 0.102f;
+                var card = MakeSubpageCard(rect, "EndlessDifficulty" + i,
+                    new Vector2(0.10f, top - 0.079f), new Vector2(0.90f, top),
+                    new Color32(35, 122, 116, 255), new Color32(13, 45, 61, 255),
                     () => SelectEndlessDifficulty(difficulty));
+                MakeMenuLabel(card.Face, "Difficulty Label", EndlessDifficultyNames[i].ToUpperInvariant(), 36, MenuCream,
+                    new Vector2(0.08f, 0.10f), new Vector2(0.92f, 0.90f));
             }
-            MakeButton(rect, "EndlessBack", "BACK TO MENU", new Vector2(0.18f, 0.12f), new Vector2(0.82f, 0.21f), ShowMainMenu);
+            MakeSubpageFooter(rect, "EndlessBack", ShowMainMenu);
         }
 
         private void SelectEndlessDifficulty(int difficulty)
@@ -543,9 +538,43 @@ namespace BlockDodge
             scoreText.gameObject.SetActive(false);
             bonusText.gameObject.SetActive(false);
             UpdateScore();
-            string detail = EndlessDifficultyNames[endlessDifficulty] + "   •   BEST " + EndlessBest +
-                "\nThe pace builds as you survive.\nCatch shields, clocks and magnets.";
-            ShowOverlay("NEON VOID", detail, "PLAY", StartRun, "CHANGE DIFFICULTY", ShowEndlessDifficulty, "MAIN MENU", ShowMainMenu);
+            BuildEndlessReadyPanel();
+        }
+
+        private void BuildEndlessReadyPanel()
+        {
+            RectTransform rect = overlay.GetComponent<RectTransform>();
+            BeginNeonVoidSubpage(rect);
+
+            var badge = MakeMenuSurface(rect, "Selected Difficulty Frame", new Color32(35, 122, 116, 255));
+            AnchorMenuElement(badge.rectTransform, new Vector2(0.27f, 0.817f), new Vector2(0.73f, 0.872f));
+            var badgeSurface = MakeMenuSurface(badge.rectTransform, "Selected Difficulty Surface", new Color32(13, 45, 61, 255));
+            InsetMenuElement(badgeSurface.rectTransform, 3f);
+            var difficulty = MakeMenuLabel(badge.rectTransform, "Selected Difficulty",
+                EndlessDifficultyNames[endlessDifficulty], 29, MenuCream,
+                new Vector2(0.04f, 0.08f), new Vector2(0.96f, 0.92f));
+            difficulty.fontSizeMin = 20;
+
+            var best = MakeText(rect, "Best Score", $"Best score <b>{EndlessBest}</b>", 32,
+                new Vector2(0.08f, 0.750f), new Vector2(0.92f, 0.804f));
+            best.color = MenuCream;
+            best.fontSizeMin = 21;
+
+            var hint = MakeText(rect, "Dodge Instruction", "Hold left or right to dodge falling blocks.", 28,
+                new Vector2(0.08f, 0.665f), new Vector2(0.92f, 0.739f));
+            hint.color = MenuCream;
+            hint.fontSizeMin = 20;
+
+            var play = MakeSubpageCard(rect, "EndlessPlay", new Vector2(0.10f, 0.214f), new Vector2(0.90f, 0.303f),
+                MenuGold, new Color32(27, 119, 100, 255), StartRun);
+            MakeMenuLabel(play.Face, "Play Label", "Start run", 36, MenuCream, new Vector2(0.08f, 0.10f), new Vector2(0.92f, 0.90f));
+
+            var change = MakeSubpageCard(rect, "EndlessChangeDifficulty", new Vector2(0.18f, 0.125f), new Vector2(0.82f, 0.198f),
+                new Color32(35, 122, 116, 255), new Color32(13, 45, 61, 255), ShowEndlessDifficulty);
+            MakeMenuLabel(change.Face, "Change Difficulty Label", "Change difficulty", 28, MenuCream,
+                new Vector2(0.06f, 0.10f), new Vector2(0.94f, 0.90f));
+
+            MakeSubpageFooter(rect, "EndlessMainMenu", ShowMainMenu);
         }
 
         private void ShowInventory()
@@ -553,48 +582,92 @@ namespace BlockDodge
             Time.timeScale = 1f;
             state = State.Inventory;
             ClearRunObjects();
-            RectTransform rect = BeginInventoryPanel("CHARACTERS");
+            RectTransform rect = overlay.GetComponent<RectTransform>();
+            BeginThemedSubpage(rect, "CHARACTERS");
+            RectTransform balance = MakeMenuCounter(rect, "Gem Balance", MenuIcon.Gem, cosmeticGems.ToString());
+            PlaceMenuElement(balance, 0f, rect.rect.height * 0.84f, Mathf.Min(rect.rect.width * 0.36f, 226f), 46f);
+
+            var viewportObject = new GameObject("Character List Viewport", typeof(RectTransform), typeof(UnityEngine.UI.Image),
+                typeof(RectMask2D), typeof(UnityEngine.UI.ScrollRect));
+            viewportObject.transform.SetParent(rect, false);
+            var viewport = viewportObject.GetComponent<RectTransform>();
+            AnchorMenuElement(viewport, new Vector2(0.035f, 0.125f), new Vector2(0.965f, 0.795f));
+            var viewportImage = viewportObject.GetComponent<UnityEngine.UI.Image>();
+            viewportImage.color = new Color(1f, 1f, 1f, 0.015f);
+            viewportImage.raycastTarget = true;
+
+            var contentObject = new GameObject("Character Cards", typeof(RectTransform));
+            contentObject.transform.SetParent(viewport, false);
+            var content = contentObject.GetComponent<RectTransform>();
+            content.anchorMin = new Vector2(0f, 1f);
+            content.anchorMax = new Vector2(1f, 1f);
+            content.pivot = new Vector2(0.5f, 1f);
+            content.anchoredPosition = Vector2.zero;
+            content.sizeDelta = Vector2.zero;
+
+            var scroll = viewportObject.GetComponent<UnityEngine.UI.ScrollRect>();
+            scroll.content = content;
+            scroll.viewport = viewport;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.inertia = true;
+            scroll.decelerationRate = 0.13f;
+            scroll.scrollSensitivity = 34f;
+            scroll.movementType = UnityEngine.UI.ScrollRect.MovementType.Clamped;
+
+            Canvas.ForceUpdateCanvases();
+            float listWidth = viewport.rect.width;
+            float listHeight = viewport.rect.height;
+            float rowGap = Mathf.Clamp(listHeight * 0.017f, 10f, 22f);
+            float rowHeight = Mathf.Clamp(listHeight * 0.148f, 92f, 156f);
+            float cardGap = Mathf.Clamp(listWidth * 0.028f, 12f, 22f);
+            float cardWidth = (listWidth - cardGap) * 0.5f;
+            float contentHeight = PlayerCharacters.Length / 2 * (rowHeight + rowGap) - rowGap;
+            content.sizeDelta = new Vector2(0f, contentHeight);
+
             for (int i = 0; i < PlayerCharacters.Length; i++)
             {
                 int characterIndex = i;
                 var character = PlayerCharacters[i];
-                float left = i % 2 == 0 ? 0.055f : 0.515f;
-                float top = 0.805f - (i / 2) * 0.135f;
+                int row = i / 2;
+                int column = i % 2;
                 bool equipped = equippedCharacter == i;
                 bool owned = IsCharacterOwned(i);
-                GameObject card = MakeButton(rect, "Character " + character.Name, null,
-                    new Vector2(left, top - 0.119f), new Vector2(left + 0.43f, top),
-                    () => ShowCharacterDetails(characterIndex));
-                card.GetComponent<UnityEngine.UI.Image>().color = equipped
-                    ? new Color(0.12f, 0.40f, 0.32f)
-                    : new Color(0.12f, 0.24f, 0.23f);
+                Color frame = equipped ? new Color32(96, 226, 177, 255) : new Color32(35, 122, 116, 255);
+                Color surface = equipped ? new Color32(18, 76, 74, 255) : new Color32(13, 45, 61, 255);
+                var card = MakeSubpageCard(content, "Character " + character.Name, Vector2.zero, Vector2.zero,
+                    frame, surface, () => ShowCharacterDetails(characterIndex));
+                float cardX = column == 0 ? -cardWidth * 0.5f - cardGap * 0.5f : cardWidth * 0.5f + cardGap * 0.5f;
+                float cardY = contentHeight - row * (rowHeight + rowGap) - rowHeight * 0.5f;
+                PlaceMenuElement(card.Rect, cardX, cardY, cardWidth, rowHeight);
 
-                RectTransform cardRect = card.GetComponent<RectTransform>();
-                MakeCharacterPortrait(cardRect, i, new Vector2(0.06f, 0.12f), new Vector2(0.45f, 0.88f));
-                var name = MakeText(cardRect, "Name", character.Name, 34, new Vector2(0.49f, 0.47f), new Vector2(0.96f, 0.84f));
+                RectTransform cardRect = card.Rect;
+                var portrait = CreateCharacterPortrait(cardRect, i, new Vector2(0.035f, 0.12f), new Vector2(0.365f, 0.88f), owned);
+                card.Portrait = portrait;
+                card.PortraitRestPosition = portrait.anchoredPosition;
+                card.AnimatePortrait = equipped;
+                var name = MakeMenuLabel(cardRect, "Name", character.Name, 29, MenuCream,
+                    new Vector2(0.40f, 0.50f), new Vector2(0.96f, 0.88f), true);
                 name.alignment = TextAlignmentOptions.MidlineLeft;
                 string status = equipped ? "Equipped" : owned ? "Owned" : character.Price + " gems";
-                var label = MakeText(cardRect, "Status", status, 26, new Vector2(0.49f, 0.15f), new Vector2(0.96f, 0.47f));
+                var label = MakeMenuLabel(cardRect, "Status", status, 23,
+                    equipped ? new Color32(116, 239, 191, 255) : owned ? new Color32(183, 233, 215, 255) : MenuGold,
+                    new Vector2(0.40f, 0.12f), new Vector2(0.97f, 0.49f), true);
                 label.alignment = TextAlignmentOptions.MidlineLeft;
-                label.color = owned ? new Color(0.69f, 0.96f, 0.82f) : new Color(1f, 0.83f, 0.44f);
             }
-            MakeButton(rect, "InventoryBack", "BACK TO MENU", new Vector2(0.18f, 0.038f), new Vector2(0.82f, 0.109f), ShowMainMenu);
+            MakeSubpageFooter(rect, "InventoryBack", ShowMainMenu);
         }
 
         private RectTransform BeginInventoryPanel(string title)
         {
-            ClearOverlay();
-            overlay.GetComponent<UnityEngine.UI.Image>().color = new Color(0.045f, 0.107f, 0.10f);
-            overlay.SetActive(true);
             RectTransform rect = overlay.GetComponent<RectTransform>();
-            MakeText(rect, "InventoryTitle", title, 62, new Vector2(0.06f, 0.903f), new Vector2(0.94f, 0.977f));
-            var balance = MakeText(rect, "InventoryGems", cosmeticGems + " GEMS", 34,
-                new Vector2(0.08f, 0.827f), new Vector2(0.92f, 0.892f));
-            balance.color = new Color(1f, 0.83f, 0.44f);
+            BeginThemedSubpage(rect, title.ToUpperInvariant());
+            RectTransform balance = MakeMenuCounter(rect, "Gem Balance", MenuIcon.Gem, cosmeticGems.ToString());
+            PlaceMenuElement(balance, 0f, rect.rect.height * 0.82f, Mathf.Min(rect.rect.width * 0.36f, 226f), 46f);
             return rect;
         }
 
-        private void MakeCharacterPortrait(RectTransform parent, int index, Vector2 min, Vector2 max)
+        private RectTransform CreateCharacterPortrait(RectTransform parent, int index, Vector2 min, Vector2 max, bool owned)
         {
             var portrait = new GameObject("Portrait", typeof(RectTransform), typeof(CanvasRenderer), typeof(UnityEngine.UI.Image));
             portrait.transform.SetParent(parent, false);
@@ -606,6 +679,26 @@ namespace BlockDodge
             image.sprite = CharacterSprite(index);
             image.preserveAspect = true;
             image.raycastTarget = false;
+            image.color = owned ? Color.white : new Color32(151, 164, 178, 255);
+            if (!owned) AddCharacterPadlock(rect);
+            return rect;
+        }
+
+        private void AddCharacterPadlock(RectTransform portrait)
+        {
+            var badge = MakeMenuSurface(portrait, "Locked Badge", new Color32(255, 194, 35, 255));
+            AnchorMenuElement(badge.rectTransform, new Vector2(0.63f, 0.01f), new Vector2(0.99f, 0.37f));
+            badge.raycastTarget = false;
+            var inset = MakeMenuSurface(badge.rectTransform, "Badge Surface", new Color32(12, 42, 59, 255));
+            InsetMenuElement(inset.rectTransform, 2f);
+            var shackle = MakeMenuSurface(badge.rectTransform, "Lock Shackle", MenuGold);
+            AnchorMenuElement(shackle.rectTransform, new Vector2(0.29f, 0.48f), new Vector2(0.71f, 0.84f));
+            var opening = MakeMenuSurface(badge.rectTransform, "Lock Opening", new Color32(12, 42, 59, 255));
+            AnchorMenuElement(opening.rectTransform, new Vector2(0.40f, 0.53f), new Vector2(0.60f, 0.76f));
+            var body = MakeMenuSurface(badge.rectTransform, "Lock Body", MenuGold);
+            AnchorMenuElement(body.rectTransform, new Vector2(0.18f, 0.14f), new Vector2(0.82f, 0.59f));
+            var keyhole = MakeMenuSurface(badge.rectTransform, "Lock Keyhole", new Color32(12, 42, 59, 255));
+            AnchorMenuElement(keyhole.rectTransform, new Vector2(0.45f, 0.27f), new Vector2(0.55f, 0.43f));
         }
 
         private static string CharacterOwnedKey(int index) => "BlockDodge.SkinOwned." + index;
@@ -616,14 +709,22 @@ namespace BlockDodge
         {
             var character = PlayerCharacters[index];
             RectTransform rect = BeginInventoryPanel(character.Name);
-            MakeCharacterPortrait(rect, index, new Vector2(0.16f, 0.43f), new Vector2(0.84f, 0.79f));
+            RectTransform portrait = CreateCharacterPortrait(rect, index, new Vector2(0.23f, 0.43f), new Vector2(0.77f, 0.78f), IsCharacterOwned(index));
             if (equippedCharacter == index)
             {
-                MakeText(rect, "CharacterStatus", "EQUIPPED", 38, new Vector2(0.12f, 0.29f), new Vector2(0.88f, 0.39f));
+                portrait.localScale = Vector3.one;
+                var portraitCard = new MenuCard { Portrait = portrait, PortraitRestPosition = portrait.anchoredPosition, AnimatePortrait = true };
+                pageCards.Add(portraitCard);
+            }
+            if (equippedCharacter == index)
+            {
+                MakeMenuLabel(rect, "CharacterStatus", "EQUIPPED", 34, new Color32(116, 239, 191, 255),
+                    new Vector2(0.12f, 0.29f), new Vector2(0.88f, 0.39f));
             }
             else if (IsCharacterOwned(index))
             {
-                MakeButton(rect, "EquipCharacter", "EQUIP", new Vector2(0.14f, 0.27f), new Vector2(0.86f, 0.36f), () => SelectOrBuyCharacter(index));
+                AddSubpageAction(rect, "EquipCharacter", "EQUIP CHARACTER", new Vector2(0.14f, 0.27f), new Vector2(0.86f, 0.37f),
+                    () => SelectOrBuyCharacter(index));
             }
             else
             {
@@ -631,12 +732,13 @@ namespace BlockDodge
                 string detail = remaining > 0
                     ? "Collect " + remaining + " more " + (remaining == 1 ? "gem" : "gems") + "."
                     : "Unlock and equip " + character.Name + ".";
-                MakeText(rect, "CharacterStatus", detail, 33, new Vector2(0.08f, 0.365f), new Vector2(0.92f, 0.43f));
-                var buy = MakeButton(rect, "BuyCharacter", "BUY FOR " + character.Price + " GEMS",
-                    new Vector2(0.14f, 0.27f), new Vector2(0.86f, 0.36f), () => SelectOrBuyCharacter(index));
+                MakeMenuLabel(rect, "CharacterStatus", detail, 28, MenuCream,
+                    new Vector2(0.08f, 0.365f), new Vector2(0.92f, 0.43f));
+                var buy = AddSubpageAction(rect, "BuyCharacter", "BUY FOR " + character.Price + " GEMS",
+                    new Vector2(0.14f, 0.27f), new Vector2(0.86f, 0.37f), () => SelectOrBuyCharacter(index));
                 buy.GetComponent<UnityEngine.UI.Button>().interactable = remaining <= 0;
             }
-            MakeButton(rect, "CharactersBack", "BACK TO CHARACTERS", new Vector2(0.14f, 0.10f), new Vector2(0.86f, 0.18f), ShowInventory);
+            MakeSubpageFooter(rect, "CharactersBack", ShowInventory, "BACK TO CHARACTERS");
         }
 
         private void SelectOrBuyCharacter(int index)
@@ -730,86 +832,12 @@ namespace BlockDodge
             return previousWorldFinalLevel < levels.Length && BestStars(previousWorldFinalLevel) > 0;
         }
 
-        private void ShowMap()
-        {
-            mapWorldIndex = Mathf.Clamp(levelIndex / LevelsPerWorld, 0, WorldNames.Length - 1);
-            RenderMap();
-        }
-
-        private void SelectWorld(int worldIndex)
-        {
-            if (worldIndex < 0 || worldIndex >= WorldNames.Length) return;
-            mapWorldIndex = worldIndex;
-            RenderMap();
-        }
-
-        private void RenderMap()
-        {
-            endlessMode = false;
-            ApplyWorldTheme(mapWorldIndex);
-            Time.timeScale = 1f;
-            state = State.Map;
-            ClearInput();
-            ClearIncomingWarning();
-            ClearWorldHazards();
-            foreach (var block in blocks) if (block != null) Destroy(block.gameObject);
-            blocks.Clear();
-            pauseButton.SetActive(false);
-            scoreText.gameObject.SetActive(false);
-            bonusText.gameObject.SetActive(false);
-            ClearCollectibles();
-            ClearOverlay();
-            overlay.GetComponent<UnityEngine.UI.Image>().color = new Color(worldOverlayColor.r, worldOverlayColor.g, worldOverlayColor.b, 1f);
-            overlay.SetActive(true);
-            RectTransform rect = overlay.GetComponent<RectTransform>();
-            MakeText(rect, "MapTitle", WorldNames[mapWorldIndex].ToUpperInvariant() + " MAP", 68, new Vector2(0.06f, 0.88f), new Vector2(0.94f, 0.96f));
-            for (int world = 0; world < WorldNames.Length; world++)
-            {
-                int selectedWorld = world;
-                int row = world / 2;
-                int column = world % 2;
-                float left = column == 0 ? 0.05f : 0.52f;
-                float top = row == 0 ? 0.875f : 0.790f;
-                string label = WorldNames[world].ToUpperInvariant() + (IsWorldUnlocked(world) ? "" : "  LOCKED");
-                GameObject tab = MakeButton(rect, WorldNames[world] + "World", label,
-                    new Vector2(left, top - 0.065f), new Vector2(left + 0.43f, top), () => SelectWorld(selectedWorld));
-                tab.GetComponent<UnityEngine.UI.Image>().color = mapWorldIndex == world ? worldButtonColor * 1.25f : worldButtonColor;
-            }
-            string hint = IsWorldUnlocked(mapWorldIndex)
-                ? "Choose a level"
-                : "Unlock by clearing " + WorldNames[mapWorldIndex - 1] + " Level " + (mapWorldIndex * LevelsPerWorld);
-            MakeText(rect, "MapHint", hint, 30, new Vector2(0.05f, 0.695f), new Vector2(0.95f, 0.725f));
-            int firstLevelIndex = mapWorldIndex * LevelsPerWorld;
-            for (int index = 0; index < 10; index++)
-            {
-                int selectedLevel = firstLevelIndex + index;
-                int row = index / 2;
-                int column = index % 2;
-                float left = column == 0 ? 0.09f : 0.53f;
-                float top = 0.685f - row * 0.095f;
-                bool available = selectedLevel < levels.Length;
-                bool unlocked = available && IsUnlocked(selectedLevel);
-                string label = available
-                    ? "LEVEL " + (selectedLevel + 1) + "\n" + (unlocked ? BestStars(selectedLevel) + " / 3 stars" : "LOCKED")
-                    : "LEVEL " + (selectedLevel + 1) + "\nCOMING SOON";
-                GameObject button = MakeButton(rect, "Level " + (selectedLevel + 1), label,
-                    new Vector2(left, top - 0.082f), new Vector2(left + 0.38f, top),
-                    () => SelectLevel(selectedLevel));
-                button.GetComponent<UnityEngine.UI.Button>().interactable = available;
-                if (available && !unlocked) button.GetComponent<UnityEngine.UI.Image>().color = new Color(0.32f, 0.34f, 0.38f);
-            }
-            MakeButton(rect, "MapMainMenu", "MAIN MENU", new Vector2(0.30f, 0.035f), new Vector2(0.70f, 0.105f), ShowMainMenu);
-        }
-
         private void SelectLevel(int index)
         {
             if (index < 0 || index >= levels.Length) return;
             if (!IsUnlocked(index))
             {
-                string requirement = index % LevelsPerWorld == 0
-                    ? "Clear " + WorldNames[(index / LevelsPerWorld) - 1] + " Level " + index
-                    : "Earn at least 1 star on Level " + index;
-                ShowOverlay("LEVEL LOCKED", LevelNames[index] + "\n" + requirement + " to unlock.", "BACK TO MAP", RenderMap);
+                ShowMissionLockedLevel(index);
                 return;
             }
             levelIndex = index;
@@ -885,7 +913,19 @@ namespace BlockDodge
 
         private void Update()
         {
-            if (safeArea != null && (Screen.safeArea != lastSafeArea || lastScreenSize.x != Screen.width || lastScreenSize.y != Screen.height)) UpdateSafeArea();
+            if (safeArea != null && (Screen.safeArea != lastSafeArea || lastScreenSize.x != Screen.width || lastScreenSize.y != Screen.height))
+            {
+                UpdateSafeArea();
+                if (state == State.MainMenu && mainMenuContent != null) LayoutMainMenu();
+            }
+            if (state == State.MainMenu)
+            {
+                AnimateMainMenu();
+                return;
+            }
+            if (state == State.Map) AnimateMissionLockedLevel();
+            if (state == State.Map || state == State.Inventory || state == State.Settings || state == State.EndlessSelect || state == State.Ready && endlessMode)
+                AnimateSubpageFeedback();
             if (state != State.Playing) return;
             ReadInput();
             if (state != State.Playing) return;
@@ -1648,6 +1688,7 @@ namespace BlockDodge
             if (tumbleweedSprite != null) { Destroy(tumbleweedSprite.texture); Destroy(tumbleweedSprite); }
             DestroyPowerupSprites();
             DestroyGameplayAudio();
+            ReleaseMainMenuDecoration();
         }
     }
 

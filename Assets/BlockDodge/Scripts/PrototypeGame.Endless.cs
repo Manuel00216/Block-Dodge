@@ -8,7 +8,6 @@ namespace BlockDodge
         private enum Powerup { Shield, Clock, Magnet }
         private enum CollectibleMotion { Falling, Caught, Missed }
 
-        private static readonly string[] EndlessStartDescriptions = { "GENTLE START", "BALANCED START", "FAST START WITH PAIRS" };
         private static readonly (float Delay, float OpeningInterval, float FastInterval, float OpeningSpeed,
             float FastSpeed, float RampSeconds, float OpeningWarning, float FastWarning,
             int PairsAt, int SlidesAt, int RollersAt, int VentsAt)[] EndlessPace =
@@ -23,6 +22,7 @@ namespace BlockDodge
         };
         private const float SlowTimeScale = 0.66f;
         private const int ReviveGemStep = 5;
+        private const string SeenPowerupHintsKey = "BlockDodge.Endless.SeenPowerupHints";
 
         private LevelDefinition endlessWave;
         private float endlessRunSeconds;
@@ -40,6 +40,8 @@ namespace BlockDodge
         private float gemMagnetRemaining;
         private SpriteRenderer shieldVisual;
         private TextMeshProUGUI powerupText;
+        private int seenPowerupHints;
+        private float powerupHintRemaining;
 
         private GameObject FallingCollectible => gem != null ? gem : powerup;
         private int ReviveCost => ReviveGemStep * (revivesUsed + 1);
@@ -99,6 +101,11 @@ namespace BlockDodge
             endlessRunSeconds += seconds;
             powerupSpawnRemaining -= seconds;
             shieldGraceRemaining = Mathf.Max(0f, shieldGraceRemaining - seconds);
+            if (powerupHintRemaining > 0f)
+            {
+                powerupHintRemaining = Mathf.Max(0f, powerupHintRemaining - seconds);
+                if (powerupHintRemaining == 0f) RefreshPowerupHud();
+            }
             if (slowTimeRemaining > 0f)
             {
                 slowTimeRemaining = Mathf.Max(0f, slowTimeRemaining - seconds);
@@ -139,7 +146,11 @@ namespace BlockDodge
         {
             if (powerup == null) return;
             CollectibleMotion result = MoveFallingCollectible(powerup, playerX, false);
-            if (result == CollectibleMotion.Falling) return;
+            if (result == CollectibleMotion.Falling)
+            {
+                ShowFirstPowerupHint();
+                return;
+            }
             Destroy(powerup);
             powerup = null;
             collectibleSpawnCooldown = 1f;
@@ -160,6 +171,18 @@ namespace BlockDodge
                     gemSpawnTimer = Mathf.Min(gemSpawnTimer, 1f);
                     break;
             }
+            RefreshPowerupHud();
+        }
+
+        private void ShowFirstPowerupHint()
+        {
+            int hintFlag = 1 << (int)powerupKind;
+            if ((seenPowerupHints & hintFlag) != 0 || gameCamera == null) return;
+            if (gameCamera.WorldToViewportPoint(powerup.transform.position).y > 0.94f) return;
+
+            seenPowerupHints |= hintFlag;
+            PlayerPrefs.SetInt(SeenPowerupHintsKey, seenPowerupHints);
+            powerupHintRemaining = 3.5f;
             RefreshPowerupHud();
         }
 
@@ -207,6 +230,7 @@ namespace BlockDodge
             slowTimeRemaining = 0f;
             gemMagnetRemaining = 0f;
             powerupSpawnRemaining = 12f;
+            powerupHintRemaining = 0f;
             RefreshPowerupHud();
         }
 
@@ -229,6 +253,16 @@ namespace BlockDodge
             string status = shieldCharged ? "SHIELD READY" : "";
             if (slowTimeRemaining > 0f) status += status.Length == 0 ? "SLOW TIME" : "  •  SLOW TIME";
             if (gemMagnetRemaining > 0f) status += status.Length == 0 ? "GEM MAGNET" : "  •  GEM MAGNET";
+            if (powerupHintRemaining > 0f)
+            {
+                status = powerupKind switch
+                {
+                    Powerup.Shield => "Shield blocks one hit",
+                    Powerup.Clock => "Slow Time slows falling hazards",
+                    Powerup.Magnet => "Magnet pulls gems toward you",
+                    _ => status
+                };
+            }
             powerupText.color = new Color(0.74f, 0.94f, 1f);
             powerupText.text = status;
             powerupText.gameObject.SetActive(status.Length != 0);

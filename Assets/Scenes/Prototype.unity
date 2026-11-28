@@ -148,6 +148,59 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b84da460f99be9e4a8682cf814e7f493, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockDodge.PrototypeGame
+  mainMenuJungle: {fileID: 2800000, guid: 3646fd516cff1614b90f8ca9edc0b143, type: 3}
+  mainMenuLogoArt: {fileID: 2800000, guid: 112d8eacfcd20874680b3fef807d7a82, type: 3}
+  mainMenuLogoRegion:
+    serializedVersion: 2
+    x: 0.070413835
+    y: 0.075180225
+    width: 0.85917234
+    height: 0.7971164
+  mainMenuPigArt: {fileID: 2800000, guid: b32311d1e13e7264fa62ed6e72748b35, type: 3}
+  mainMenuPigRegion:
+    serializedVersion: 2
+    x: 0.060315672
+    y: 0.12175874
+    width: 0.397407
+    height: 0.7598647
+  mainMenuPigBlinkRegion:
+    serializedVersion: 2
+    x: 0.5304397
+    y: 0.12175874
+    width: 0.397407
+    height: 0.7598647
+  mainMenuIconAtlas: {fileID: 2800000, guid: 03be3dc0860d53f40a4bdb1de6e2dcd3, type: 3}
+  mainMenuIconRegions:
+  - serializedVersion: 2
+    x: 0.015625
+    y: 0.5234375
+    width: 0.30208334
+    height: 0.453125
+  - serializedVersion: 2
+    x: 0.34895834
+    y: 0.5234375
+    width: 0.30208334
+    height: 0.453125
+  - serializedVersion: 2
+    x: 0.6822917
+    y: 0.5234375
+    width: 0.30208334
+    height: 0.453125
+  - serializedVersion: 2
+    x: 0.015625
+    y: 0.0234375
+    width: 0.30208334
+    height: 0.453125
+  - serializedVersion: 2
+    x: 0.34895834
+    y: 0.0234375
+    width: 0.30208334
+    height: 0.453125
+  - serializedVersion: 2
+    x: 0.6822917
+    y: 0.0234375
+    width: 0.30208334
+    height: 0.453125
   levels:
   - target: 20
     spawnInterval: 1.5

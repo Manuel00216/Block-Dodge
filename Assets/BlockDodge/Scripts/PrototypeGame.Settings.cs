@@ -1,11 +1,12 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace BlockDodge
 {
     public sealed partial class PrototypeGame
     {
-        private enum GameplaySound { Collect, Powerup, Impact, Clear, Revive }
+        private enum GameplaySound { Collect, Powerup, Impact, Clear, Revive, MenuTap, MenuWelcome }
 
         private const string SoundEffectsKey = "BlockDodge.Settings.SoundEffects";
         private const string VibrationKey = "BlockDodge.Settings.Vibration";
@@ -39,38 +40,60 @@ namespace BlockDodge
             Time.timeScale = 1f;
             state = State.Settings;
             ClearRunObjects();
-            ClearOverlay();
-            overlay.GetComponent<UnityEngine.UI.Image>().color = new Color(0.045f, 0.107f, 0.10f);
-            overlay.SetActive(true);
             RectTransform rect = overlay.GetComponent<RectTransform>();
-            MakeText(rect, "SettingsTitle", "SETTINGS", 64, new Vector2(0.08f, 0.862f), new Vector2(0.92f, 0.95f));
-            AddSettingRow(rect, 0, "SoundEffectsSetting", "Sound effects", "Hear pickups, hits and clears.", soundEffectsEnabled,
-                () => ToggleGameplaySetting(ref soundEffectsEnabled, SoundEffectsKey, ApplySoundSetting));
+            BeginThemedSubpage(rect, "SETTINGS");
+            AddSettingRow(rect, 0, "SoundEffectsSetting", "Sound effects", "Hear menu and gameplay cues.", soundEffectsEnabled,
+                () => ToggleGameplaySetting(ref soundEffectsEnabled, SoundEffectsKey, ApplySoundSetting), () => soundEffectsEnabled);
             AddSettingRow(rect, 1, "VibrationSetting", "Vibration", "Feel impacts on your phone.", vibrationEnabled,
-                () => ToggleGameplaySetting(ref vibrationEnabled, VibrationKey));
+                () => ToggleGameplaySetting(ref vibrationEnabled, VibrationKey), () => vibrationEnabled);
             AddSettingRow(rect, 2, "ControlHintsSetting", "Control hints", "Show left and right during play.", controlHintsEnabled,
-                () => ToggleGameplaySetting(ref controlHintsEnabled, ControlHintsKey));
+                () => ToggleGameplaySetting(ref controlHintsEnabled, ControlHintsKey), () => controlHintsEnabled);
             AddSettingRow(rect, 3, "SteadyWarningsSetting", "Steady warnings", "Stop warning lights and rings from pulsing.", steadyWarnings,
-                () => ToggleGameplaySetting(ref steadyWarnings, SteadyWarningsKey));
+                () => ToggleGameplaySetting(ref steadyWarnings, SteadyWarningsKey), () => steadyWarnings);
             AddSettingRow(rect, 4, "KeepAwakeSetting", "Keep screen awake", "Keep your display on in Block Dodge.", keepScreenAwake,
-                () => ToggleGameplaySetting(ref keepScreenAwake, KeepAwakeKey, ApplyScreenAwakeSetting));
-            MakeButton(rect, "SettingsBack", "BACK TO MENU", new Vector2(0.18f, 0.035f), new Vector2(0.82f, 0.105f), ShowMainMenu);
+                () => ToggleGameplaySetting(ref keepScreenAwake, KeepAwakeKey, ApplyScreenAwakeSetting), () => keepScreenAwake);
+            MakeSubpageFooter(rect, "SettingsBack", ShowMainMenu);
         }
 
         private void AddSettingRow(RectTransform parent, int row, string name, string title, string description,
-            bool enabled, UnityEngine.Events.UnityAction onToggle)
+            bool enabled, UnityEngine.Events.UnityAction onToggle, System.Func<bool> isOn)
         {
-            float top = 0.825f - row * 0.137f;
-            GameObject button = MakeButton(parent, name, null, new Vector2(0.07f, top - 0.112f), new Vector2(0.93f, top), onToggle);
-            button.GetComponent<UnityEngine.UI.Image>().color = new Color(0.12f, 0.24f, 0.23f);
-            var rect = button.GetComponent<RectTransform>();
-            var label = MakeText(rect, "Name", title, 34, new Vector2(0.055f, 0.49f), new Vector2(0.75f, 0.88f));
+            float top = 0.815f - row * 0.127f;
+            var card = MakeSubpageCard(parent, name, new Vector2(0.06f, top - 0.106f), new Vector2(0.94f, top),
+                new Color32(35, 122, 116, 255), new Color32(13, 45, 61, 255), onToggle);
+            var rect = card.Face;
+            var label = MakeMenuLabel(rect, "Name", title, 29, MenuCream,
+                new Vector2(0.065f, 0.50f), new Vector2(0.70f, 0.90f), true);
             label.alignment = TextAlignmentOptions.MidlineLeft;
-            var detail = MakeText(rect, "Description", description, 24, new Vector2(0.055f, 0.10f), new Vector2(0.79f, 0.49f));
+            var detail = MakeText(rect, "Description", description, 21,
+                new Vector2(0.065f, 0.10f), new Vector2(0.72f, 0.49f));
             detail.alignment = TextAlignmentOptions.MidlineLeft;
-            detail.color = new Color(0.78f, 0.88f, 0.85f);
-            var status = MakeText(rect, "Status", enabled ? "ON" : "OFF", 30, new Vector2(0.80f, 0.12f), new Vector2(0.95f, 0.88f));
-            status.color = enabled ? new Color(0.57f, 1f, 0.77f) : new Color(0.80f, 0.86f, 0.84f);
+            detail.color = new Color32(188, 208, 211, 255);
+
+            var track = MakeMenuSurface(rect, "Switch Track", enabled
+                ? new Color32(29, 132, 117, 255)
+                : new Color32(67, 84, 104, 255));
+            track.rectTransform.anchorMin = track.rectTransform.anchorMax = new Vector2(1f, 0.5f);
+            track.rectTransform.pivot = new Vector2(1f, 0.5f);
+            track.rectTransform.sizeDelta = new Vector2(64f, 31f);
+            track.rectTransform.anchoredPosition = new Vector2(-13f, 0f);
+
+            var status = MakeMenuLabel(rect, "Status", enabled ? "ON" : "OFF", 23,
+                enabled ? new Color32(116, 239, 191, 255) : new Color32(189, 199, 207, 255),
+                new Vector2(0.705f, 0.08f), new Vector2(0.84f, 0.92f));
+            var knobObject = new GameObject("Switch Knob", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            knobObject.transform.SetParent(track.rectTransform, false);
+            var knob = knobObject.GetComponent<RectTransform>();
+            knob.anchorMin = knob.anchorMax = new Vector2(1f, 0.5f);
+            knob.pivot = new Vector2(0.5f, 0.5f);
+            knob.sizeDelta = new Vector2(23f, 23f);
+            knob.anchoredPosition = new Vector2(enabled ? -17f : -47f, 0f);
+            var knobImage = knobObject.GetComponent<Image>();
+            knobImage.sprite = menuCardSprite;
+            knobImage.color = MenuCream;
+            knobImage.raycastTarget = false;
+
+            pageToggles.Add(new MenuToggle { Status = status, Knob = knob, Track = track, IsOn = isOn, Position = enabled ? 1f : 0f });
         }
 
         private void ToggleGameplaySetting(ref bool setting, string preferenceKey, System.Action apply = null)
@@ -79,7 +102,6 @@ namespace BlockDodge
             PlayerPrefs.SetInt(preferenceKey, setting ? 1 : 0);
             PlayerPrefs.Save();
             apply?.Invoke();
-            ShowSettings();
         }
 
         private void ApplyScreenAwakeSetting()
@@ -132,7 +154,9 @@ namespace BlockDodge
                 SynthesizeCue("Power-up", 0.070f, 440f, 660f, 990f),
                 SynthesizeCue("Impact", 0.080f, 185f, 115f),
                 SynthesizeCue("Clear", 0.090f, 523f, 659f, 784f, 1047f),
-                SynthesizeCue("Revive", 0.085f, 330f, 495f, 740f)
+                SynthesizeCue("Revive", 0.085f, 330f, 495f, 740f),
+                SynthesizeCue("Menu Tap", 0.058f, 620f),
+                SynthesizeCue("Menu Welcome", 0.082f, 392f, 523f, 659f)
             };
             gameplayAudio.mute = !soundEffectsEnabled;
         }
