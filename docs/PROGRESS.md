@@ -6,11 +6,11 @@ The November 29 UI checkpoint is approved in Unity 6000.3.23f1. It includes the 
 
 ## Resume here
 
-1. Install the November 29 APK on the realme RMX3263 as an update. Check that the Jungle at Dusk poster is visible for five seconds and fades to the themed main menu. Check the saved stars, gem count, and all five menu buttons on the device.
+1. Open the November 29 build on the realme RMX3263. Check that the Jungle at Dusk poster is visible for five seconds and fades to the themed main menu. Check the saved stars, gem count, and all five menu buttons on the device.
 2. Open Mission and check scrolling, world shortcuts, fog, and the locked-level dialog. Confirm previously earned stars and level unlocks. Then open Settings, change an option, and confirm it is still selected after reopening the app.
 3. Try Endless Easy, Normal, and Hard. Reach 30 dodges to see the first sector change. Check the pacing, pickups, and that the first revive costs 5 gems and the second costs 10. Buy and equip an animal when enough gems are available.
 
-The previous Android build is installed on the realme. The November 29 checkpoint is ready for Android build and installation.
+The November 29 APK is installed on the realme as an in-place update. The desktop copy is `Builds/Android/BlockDodge-2026-11-29.apk`.
 
 ## Completed
 
@@ -114,3 +114,5 @@ The previous Android build is installed on the realme. The November 29 checkpoin
 2026-11-29 — Reviewed the supplied Mission map video and replaced the four static level grids with one vertical trail from Jungle level 1 through Volcano level 40. The video informed the winding route, themed scenery between regions, and fixed navigation. Added original landscape artwork with open space for the trail, plus moving foliage and fireflies, snow and frost, drifting sand and heat shimmer, and lava flow, smoke, and embers. The map opens near the next unfinished level, shows saved stars, and keeps locked regions available to preview. World shortcuts scroll to their sections, and dismissing a locked level restores the previous map position. Unity Play Mode at 720 × 1280 confirmed all 40 nodes, all four landscapes, scrolling in both directions, a world shortcut, the locked-level return, and the unlocked level preview. Saved stars stayed at 12 during the check. Phone performance remains to be measured.
 
 2026-11-29 — Approved UI checkpoint. The startup plays for five seconds. The Endless Run picker and ready screen share a gently moving bat-hero Pig backdrop, and ready screens show difficulty, best score, and one control hint. The Mission map has three illustrated biome crossings, animated fog over locked worlds, and padlocks on locked nodes. Adjacent level centers have about 30% more vertical spacing. The new locked-level dialog shows the world or level requirement, dismisses at the same scroll position, and offers a shortcut to the next playable level. Unity confirmed the map retains 40 nodes and checked the dialog actions. The user reported the desktop version passed.
+
+2026-11-29 — Built `Builds/Android/BlockDodge-2026-11-29.apk` from Git checkpoint `33d2ac0` and installed it on the realme RMX3263 with `adb install -r`. Android reported a successful launch and retained the original installation date and app data directory. Device playtesting is next.
