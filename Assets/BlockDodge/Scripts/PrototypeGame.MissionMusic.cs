@@ -22,15 +22,23 @@ namespace BlockDodge
 
         private void UpdateMissionMusic()
         {
-            int world = musicEnabled && MissionStageVisible ? levelIndex / LevelsPerWorld : -1;
+            int world = -1;
+            if (musicEnabled)
+            {
+                if (MissionStageVisible) world = levelIndex / LevelsPerWorld;
+                else if (EndlessStageVisible) world = MissionMusicTracks.Length;
+            }
             if (world != missionMusicWorld)
             {
                 missionMusic.Stop();
                 missionMusicWorld = world;
                 missionMusicPaused = false;
-                missionMusic.clip = world >= 0
-                    ? Resources.Load<AudioClip>(MissionResources + "Music/" + MissionMusicTracks[world])
-                    : null;
+                missionMusic.clip = world switch
+                {
+                    < 0 => null,
+                    var track when track == MissionMusicTracks.Length => Resources.Load<AudioClip>(EndlessGameplayResources + "NeonVoid"),
+                    _ => Resources.Load<AudioClip>(MissionResources + "Music/" + MissionMusicTracks[world])
+                };
                 if (missionMusic.clip != null) missionMusic.Play();
             }
             if (world < 0 || missionMusic.clip == null) return;

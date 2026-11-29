@@ -170,10 +170,7 @@ namespace BlockDodge
         private float ventCoolingTimer;
         private bool ventCooling;
         private float ventLaneX;
-        private TextMeshProUGUI scoreText;
-        private TextMeshProUGUI bonusText;
         private GameObject overlay;
-        private GameObject pauseButton;
         private float horizontalVelocity;
         private float spawnTimer;
         private float warningTimer;
@@ -204,6 +201,7 @@ namespace BlockDodge
             LoadGameplaySettings();
             SetupWorld();
             SetupMissionArt();
+            SetupEndlessArt();
             SetupGameplayAudio();
             SetupMissionMusic();
             SetupUI();
@@ -359,11 +357,8 @@ namespace BlockDodge
             if (groundRenderer != null) groundRenderer.color = ground;
             worldOverlayColor = overlayColor;
             worldButtonColor = button;
-            if (scoreText != null) scoreText.color = textColor;
-            if (bonusText != null) bonusText.color = textColor;
             if (leftControlHint != null) leftControlHint.color = worldIndex < WorldNames.Length ? MenuCream : textColor;
             if (rightControlHint != null) rightControlHint.color = worldIndex < WorldNames.Length ? MenuCream : textColor;
-            if (pauseButton != null) pauseButton.GetComponent<UnityEngine.UI.Image>().color = button;
         }
 
         private void SetupUI()
@@ -383,17 +378,9 @@ namespace BlockDodge
             safeArea = safeAreaObject.GetComponent<RectTransform>();
             UpdateSafeArea();
             RectTransform root = safeArea;
-            scoreText = MakeText(root, "Score", "DODGED  0", 52, new Vector2(0.06f, 0.88f), new Vector2(0.74f, 0.97f));
-            scoreText.alignment = TextAlignmentOptions.MidlineLeft;
-            scoreText.color = new Color(0.06f, 0.24f, 0.16f);
-            bonusText = MakeText(root, "Bonus", "", 38, new Vector2(0.06f, 0.76f), new Vector2(0.76f, 0.88f));
-            bonusText.alignment = TextAlignmentOptions.MidlineLeft;
-            bonusText.color = new Color(0.06f, 0.24f, 0.16f);
-            powerupText = MakeText(root, "Power-up", "", 26, new Vector2(0.06f, 0.71f), new Vector2(0.87f, 0.76f));
-            powerupText.alignment = TextAlignmentOptions.MidlineLeft;
             SetupControlHints(root);
-            pauseButton = MakeButton(root, "Pause", "II", new Vector2(0.77f, 0.89f), new Vector2(0.94f, 0.97f), Pause);
             SetupMissionHud(root);
+            SetupEndlessHud(root);
             overlay = new GameObject("Overlay", typeof(RectTransform), typeof(CanvasRenderer), typeof(UnityEngine.UI.Image));
             overlay.transform.SetParent(root, false);
             var overlayRect = overlay.GetComponent<RectTransform>();
@@ -428,20 +415,6 @@ namespace BlockDodge
             return obj;
         }
 
-        private void ShowOverlay(string title, string detail, string primary, UnityEngine.Events.UnityAction primaryAction, string secondary = null, UnityEngine.Events.UnityAction secondaryAction = null, string third = null, UnityEngine.Events.UnityAction thirdAction = null, bool primaryInteractable = true)
-        {
-            ClearOverlay();
-            overlay.GetComponent<UnityEngine.UI.Image>().color = new Color(worldOverlayColor.r, worldOverlayColor.g, worldOverlayColor.b, 0.88f);
-            overlay.SetActive(true);
-            var rect = overlay.GetComponent<RectTransform>();
-            MakeText(rect, "Title", title, 68, new Vector2(0.08f, 0.59f), new Vector2(0.92f, 0.70f));
-            MakeText(rect, "Detail", detail, 45, new Vector2(0.06f, 0.45f), new Vector2(0.94f, 0.59f));
-            MakeButton(rect, "Primary", primary, new Vector2(0.20f, 0.34f), new Vector2(0.80f, 0.42f), primaryAction)
-                .GetComponent<UnityEngine.UI.Button>().interactable = primaryInteractable;
-            if (secondary != null) MakeButton(rect, "Secondary", secondary, new Vector2(0.20f, 0.23f), new Vector2(0.80f, 0.31f), secondaryAction);
-            if (third != null) MakeButton(rect, "Third", third, new Vector2(0.20f, 0.12f), new Vector2(0.80f, 0.20f), thirdAction);
-        }
-
         private void ClearOverlay()
         {
             foreach (Transform child in overlay.transform)
@@ -460,9 +433,6 @@ namespace BlockDodge
             blocks.Clear();
             ClearCollectibles();
             ResetEndlessPowerups();
-            pauseButton.SetActive(false);
-            scoreText.gameObject.SetActive(false);
-            bonusText.gameObject.SetActive(false);
         }
 
         private void ShowMainMenu()
@@ -534,13 +504,9 @@ namespace BlockDodge
         {
             endlessMode = true;
             mapWorldIndex = 0;
+            score = 0;
             ApplyWorldTheme(EndlessThemeIndex);
             state = State.Ready;
-            score = 0;
-            pauseButton.SetActive(false);
-            scoreText.gameObject.SetActive(false);
-            bonusText.gameObject.SetActive(false);
-            UpdateScore();
             BuildEndlessReadyPanel();
         }
 
@@ -866,8 +832,7 @@ namespace BlockDodge
                 UpdateMissionDodgeCounter();
                 return;
             }
-            scoreText.text = "DODGED  " + score;
-            bonusText.text = EndlessSectorNames[EndlessSectorIndex] + "\nPERSONAL BEST  " + Mathf.Max(EndlessBest, score);
+            RefreshEndlessScoreUi();
         }
 
         private void ShowReady()
@@ -879,9 +844,6 @@ namespace BlockDodge
             mapWorldIndex = levelIndex / LevelsPerWorld;
             ApplyWorldTheme(mapWorldIndex);
             state = State.Ready;
-            pauseButton.SetActive(false);
-            scoreText.gameObject.SetActive(false);
-            bonusText.gameObject.SetActive(false);
             ShowMissionReadyPanel();
         }
 
@@ -902,7 +864,6 @@ namespace BlockDodge
             checkpointSpawnTimer = 4f;
             collectibleSpawnCooldown = 0f;
             ClearWorldHazards();
-            UpdateScore();
             playerBody.position = new Vector2(0, PlayerY);
             horizontalVelocity = 0;
             spawnTimer = 1f;
@@ -910,10 +871,8 @@ namespace BlockDodge
             ClearInput();
             state = State.Playing;
             if (endlessMode) ApplyWorldTheme(EndlessThemeIndex);
-            scoreText.gameObject.SetActive(endlessMode);
-            bonusText.gameObject.SetActive(endlessMode);
+            UpdateScore();
             overlay.SetActive(false);
-            pauseButton.SetActive(endlessMode);
             if (levelIndex == 0) ShowMissionTipOnce(MissionMoveTip, "Hold the left or right side to move.");
         }
 
@@ -931,7 +890,7 @@ namespace BlockDodge
             }
             if (state == State.Map) AnimateMissionLockedLevel();
             if (state == State.Map || state == State.Inventory || state == State.Settings || state == State.EndlessSelect ||
-                state == State.Ready || MissionStageVisible && state != State.Playing)
+                state == State.Ready || (MissionStageVisible || EndlessStageVisible) && state != State.Playing)
                 AnimateSubpageFeedback();
             if (state != State.Playing) return;
             ReadInput();
@@ -1306,12 +1265,9 @@ namespace BlockDodge
 
         private GameObject CreateIncomingMarker(float x, bool slides, bool tumbles)
         {
-            if (endlessMode)
-                return MakeSprite("IncomingBlockWarning", new Vector2(x, 5.45f),
-                    new Vector2(slides ? 1.80f : 0.90f, 0.16f), slides ? new Color(0.08f, 0.42f, 0.95f) :
-                        tumbles ? new Color(0.84f, 0.52f, 0.19f) : new Color(1f, 0.30f, 0.08f), 4);
-            var marker = MakeSprite("IncomingBlockWarning", new Vector2(x, 3.90f),
+            var marker = MakeSprite("IncomingBlockWarning", new Vector2(x, endlessMode ? 3.50f : 3.90f),
                 new Vector2(0.70f, 0.44f), slides ? new Color(0.69f, 0.90f, 1f) : new Color(1f, 0.78f, 0.55f), 4);
+            if (endlessMode && tumbles) marker.GetComponent<SpriteRenderer>().color = MenuGold;
             marker.GetComponent<SpriteRenderer>().sprite = missionChevron;
             return marker;
         }
@@ -1525,17 +1481,14 @@ namespace BlockDodge
                 new Vector2(x, 6.6f), new Vector2(hazardSize, hazardSize), tumbleweed ? Color.white : blockColor, 1);
             if (tumbleweed) obj.GetComponent<SpriteRenderer>().sprite = tumbleweedSprite;
             if (!endlessMode) ApplyMissionSprite(obj, missionObjects[tumbleweed ? 8 : world]);
+            else if (!tumbleweed && endlessCrate != null) obj.GetComponent<SpriteRenderer>().sprite = endlessCrate;
             Transform directionCue = null;
             if (slides)
             {
-                var cue = MakeSprite(endlessMode ? "SlideStripe" : "Slide Direction", Vector2.zero,
-                    endlessMode ? new Vector2(0.70f, 0.12f) : new Vector2(0.55f, 0.55f), new Color(0.85f, 0.97f, 1f), 2);
+                var cue = MakeSprite("Slide Direction", Vector2.zero, new Vector2(0.55f, 0.55f), new Color(0.85f, 0.97f, 1f), 2);
                 cue.transform.SetParent(obj.transform, false);
-                if (!endlessMode)
-                {
-                    cue.GetComponent<SpriteRenderer>().sprite = missionChevron;
-                    directionCue = cue.transform;
-                }
+                cue.GetComponent<SpriteRenderer>().sprite = missionChevron;
+                directionCue = cue.transform;
             }
             var body = obj.AddComponent<Rigidbody2D>();
             body.bodyType = RigidbodyType2D.Kinematic;
@@ -1587,7 +1540,6 @@ namespace BlockDodge
             missionBonusTier = stars;
             ClearInput();
             ClearIncomingWarning();
-            pauseButton.SetActive(false);
             ShowMissionBonusPanel(stars);
         }
 
@@ -1607,7 +1559,6 @@ namespace BlockDodge
             ClearInput();
             ClearIncomingWarning();
             ClearWorldHazards();
-            pauseButton.SetActive(false);
             ShowMissionResult(stars);
         }
 
@@ -1617,7 +1568,6 @@ namespace BlockDodge
             PlayGameplaySound(GameplaySound.Clear);
             ClearInput();
             ClearIncomingWarning();
-            pauseButton.SetActive(false);
             int stars = 1 + (gemsCollected >= GemGoal ? 1 : 0) + (checkpointsCollected >= CheckpointGoal ? 1 : 0);
             SaveBestStars(levelIndex, stars);
             ShowMissionResult(stars);
@@ -1641,21 +1591,21 @@ namespace BlockDodge
                 state = State.GameOver;
                 Time.timeScale = 1f;
                 ResetEndlessPowerups();
-                ClearInput(); ClearIncomingWarning(); ClearWorldHazards(); ClearCollectibles(); pauseButton.SetActive(false);
+                ClearInput(); ClearIncomingWarning(); ClearWorldHazards(); ClearCollectibles();
                 ShowEndlessResults();
                 return;
             }
             int stars = IsPerformanceStarWorld ? PerformanceStarsAtScore(score) : 0;
             if (stars > 0) SaveBestStars(levelIndex, stars);
-            state = State.GameOver; ClearInput(); ClearIncomingWarning(); ClearWorldHazards(); pauseButton.SetActive(false);
+            state = State.GameOver; ClearInput(); ClearIncomingWarning(); ClearWorldHazards();
             ShowMissionResult(stars);
         }
         private void Pause()
         {
             if (state != State.Playing) return;
-            state = State.Paused; ClearInput(); Time.timeScale = 0f; pauseButton.SetActive(false);
+            state = State.Paused; ClearInput(); Time.timeScale = 0f;
             if (endlessMode)
-                ShowOverlay("PAUSED", "Take your time.", "RESUME", Resume, "RESTART", StartRun, "DIFFICULTIES", ShowEndlessDifficulty);
+                ShowEndlessPausePanel();
             else
                 ShowMissionPausePanel();
         }
@@ -1665,7 +1615,6 @@ namespace BlockDodge
             ClearInput();
             state = State.Playing;
             overlay.SetActive(false);
-            pauseButton.SetActive(endlessMode);
         }
         private void ClearInput() { controllingTouch = -1; mouseControls = false; moveDirection = 0; horizontalVelocity = 0; }
         private void OnApplicationPause(bool paused) { if (paused) Pause(); }
@@ -1681,6 +1630,7 @@ namespace BlockDodge
             DestroyPowerupSprites();
             DestroyGameplayAudio();
             ReleaseMissionArt();
+            ReleaseEndlessArt();
             ReleaseMainMenuDecoration();
         }
     }

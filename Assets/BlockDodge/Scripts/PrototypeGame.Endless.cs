@@ -1,11 +1,10 @@
-using TMPro;
 using UnityEngine;
 
 namespace BlockDodge
 {
     public sealed partial class PrototypeGame
     {
-        private enum Powerup { Shield, Clock, Magnet }
+        private enum Powerup { Shield, Clock, Magnet, Emp }
         private enum CollectibleMotion { Falling, Caught, Missed }
 
         private static readonly (float Delay, float OpeningInterval, float FastInterval, float OpeningSpeed,
@@ -18,9 +17,11 @@ namespace BlockDodge
         };
         private static readonly Color[] PowerupColors =
         {
-            new Color(0.25f, 0.76f, 1f), new Color(0.83f, 0.49f, 1f), new Color(1f, 0.77f, 0.28f)
+            new Color(0.25f, 0.76f, 1f), new Color(0.83f, 0.49f, 1f), new Color(1f, 0.77f, 0.28f), new Color(0.35f, 1f, 0.84f)
         };
         private const float SlowTimeScale = 0.66f;
+        private const int SlowTimeDurationSeconds = 10;
+        private const int GemMagnetDurationSeconds = 15;
         private const int ReviveGemStep = 5;
         private const string SeenPowerupHintsKey = "BlockDodge.Endless.SeenPowerupHints";
 
@@ -39,7 +40,6 @@ namespace BlockDodge
         private float slowTimeRemaining;
         private float gemMagnetRemaining;
         private SpriteRenderer shieldVisual;
-        private TextMeshProUGUI powerupText;
         private int seenPowerupHints;
         private float powerupHintRemaining;
 
@@ -49,6 +49,7 @@ namespace BlockDodge
         private void StartEndlessPace()
         {
             endlessRunSeconds = 0f;
+            endlessBestAtRunStart = EndlessBest;
             revivesUsed = 0;
             lastPowerup = -1;
             spawnTimer = EndlessPace[endlessDifficulty].Delay;
@@ -101,25 +102,11 @@ namespace BlockDodge
             endlessRunSeconds += seconds;
             powerupSpawnRemaining -= seconds;
             shieldGraceRemaining = Mathf.Max(0f, shieldGraceRemaining - seconds);
-            if (powerupHintRemaining > 0f)
-            {
-                powerupHintRemaining = Mathf.Max(0f, powerupHintRemaining - seconds);
-                if (powerupHintRemaining == 0f) RefreshPowerupHud();
-            }
-            if (slowTimeRemaining > 0f)
-            {
-                slowTimeRemaining = Mathf.Max(0f, slowTimeRemaining - seconds);
-                if (slowTimeRemaining == 0f)
-                {
-                    Time.timeScale = 1f;
-                    RefreshPowerupHud();
-                }
-            }
-            if (gemMagnetRemaining > 0f)
-            {
-                gemMagnetRemaining = Mathf.Max(0f, gemMagnetRemaining - seconds);
-                if (gemMagnetRemaining == 0f) RefreshPowerupHud();
-            }
+            powerupHintRemaining = Mathf.Max(0f, powerupHintRemaining - seconds);
+            gemMagnetRemaining = Mathf.Max(0f, gemMagnetRemaining - seconds);
+            if (slowTimeRemaining <= 0f) return;
+            slowTimeRemaining = Mathf.Max(0f, slowTimeRemaining - seconds);
+            if (slowTimeRemaining == 0f) Time.timeScale = 1f;
         }
 
         private void TrySpawnPowerup()
@@ -132,9 +119,19 @@ namespace BlockDodge
                 return;
             }
 
-            int choice = lastPowerup < 0 ? (int)Powerup.Shield : Random.Range(0, powerupSprites.Length);
-            while (choice == lastPowerup || (shieldCharged && choice == (int)Powerup.Shield))
-                choice = (choice + 1) % powerupSprites.Length;
+            int choice = (int)Powerup.Shield;
+            if (lastPowerup >= 0)
+            {
+                int start = Random.Range(0, powerupSprites.Length);
+                for (int i = 0; i < powerupSprites.Length; i++)
+                {
+                    int candidate = (start + i) % powerupSprites.Length;
+                    if (candidate == lastPowerup || (shieldCharged && candidate == (int)Powerup.Shield) ||
+                        (candidate == (int)Powerup.Emp && ClosestFallingBlock() == null)) continue;
+                    choice = candidate;
+                    break;
+                }
+            }
             lastPowerup = choice;
             powerupKind = (Powerup)choice;
             powerup = MakeSprite("Powerup " + powerupKind, new Vector2(x, 6.6f), new Vector2(0.75f, 0.75f), PowerupColors[choice], 3);
@@ -163,15 +160,18 @@ namespace BlockDodge
                     shieldCharged = true;
                     break;
                 case Powerup.Clock:
-                    slowTimeRemaining = 5f;
+                    slowTimeRemaining = SlowTimeDurationSeconds;
                     Time.timeScale = SlowTimeScale;
                     break;
                 case Powerup.Magnet:
-                    gemMagnetRemaining = 8f;
+                    gemMagnetRemaining = GemMagnetDurationSeconds;
                     gemSpawnTimer = Mathf.Min(gemSpawnTimer, 1f);
                     break;
+                case Powerup.Emp:
+                    UseEmpPulse();
+                    break;
             }
-            RefreshPowerupHud();
+            RefreshShieldVisual();
         }
 
         private void ShowFirstPowerupHint()
@@ -183,7 +183,6 @@ namespace BlockDodge
             seenPowerupHints |= hintFlag;
             PlayerPrefs.SetInt(SeenPowerupHintsKey, seenPowerupHints);
             powerupHintRemaining = 3.5f;
-            RefreshPowerupHud();
         }
 
         private static CollectibleMotion MoveFallingCollectible(GameObject item, float playerX, bool attracted)
@@ -205,7 +204,7 @@ namespace BlockDodge
             {
                 shieldCharged = false;
                 shieldGraceRemaining = 0.35f;
-                RefreshPowerupHud();
+                RefreshShieldVisual();
                 PlayGameplaySound(GameplaySound.Impact);
             }
             if (hazard != null)
@@ -231,7 +230,8 @@ namespace BlockDodge
             gemMagnetRemaining = 0f;
             powerupSpawnRemaining = 12f;
             powerupHintRemaining = 0f;
-            RefreshPowerupHud();
+            empPulseRemaining = 0f;
+            RefreshShieldVisual();
         }
 
         private void CreateShieldVisual(Transform player)
@@ -246,26 +246,36 @@ namespace BlockDodge
             shieldVisual.enabled = false;
         }
 
-        private void RefreshPowerupHud()
+        private void RefreshShieldVisual()
         {
             if (shieldVisual != null) shieldVisual.enabled = shieldCharged;
-            if (powerupText == null) return;
-            string status = shieldCharged ? "SHIELD READY" : "";
-            if (slowTimeRemaining > 0f) status += status.Length == 0 ? "SLOW TIME" : "  •  SLOW TIME";
-            if (gemMagnetRemaining > 0f) status += status.Length == 0 ? "GEM MAGNET" : "  •  GEM MAGNET";
-            if (powerupHintRemaining > 0f)
+        }
+
+        private FallingBlock ClosestFallingBlock()
+        {
+            FallingBlock nearest = null;
+            float nearestDistance = float.PositiveInfinity;
+            Vector2 player = playerBody.position;
+            foreach (FallingBlock block in blocks)
             {
-                status = powerupKind switch
-                {
-                    Powerup.Shield => "Shield blocks one hit",
-                    Powerup.Clock => "Slow Time slows falling hazards",
-                    Powerup.Magnet => "Magnet pulls gems toward you",
-                    _ => status
-                };
+                if (block == null || !block.isActiveAndEnabled || block.transform.position.y <= PlayerY) continue;
+                float distance = ((Vector2)block.transform.position - player).sqrMagnitude;
+                if (distance >= nearestDistance) continue;
+                nearest = block;
+                nearestDistance = distance;
             }
-            powerupText.color = new Color(0.74f, 0.94f, 1f);
-            powerupText.text = status;
-            powerupText.gameObject.SetActive(status.Length != 0);
+            return nearest;
+        }
+
+        private void UseEmpPulse()
+        {
+            FallingBlock target = ClosestFallingBlock();
+            empPulsePosition = target != null ? (Vector2)target.transform.position : playerBody.position;
+            empPulseRemaining = EmpPulseDuration;
+            if (target == null) return;
+            target.enabled = false;
+            target.GetComponent<Collider2D>().enabled = false;
+            RemoveBlock(target);
         }
 
         private void LoadPowerupSprites()
@@ -288,6 +298,9 @@ namespace BlockDodge
                         Powerup.Clock => (radius >= 0.43f && radius <= 0.58f) ||
                             (Mathf.Abs(p.x) < 0.07f && p.y >= 0f && p.y < 0.32f) ||
                             (p.x >= 0f && p.x < 0.28f && Mathf.Abs(p.y) < 0.07f),
+                        Powerup.Emp => Mathf.Abs(p.y) < 0.60f && (p.y >= 0f
+                            ? p.x >= -0.38f + 0.86f * p.y && p.x <= 0.08f + 0.65f * p.y
+                            : p.x >= -0.04f + 0.69f * p.y && p.x <= 0.35f + 1.03f * p.y),
                         _ => (p.y > 0f && p.y < 0.48f && Mathf.Abs(p.x) >= 0.31f && Mathf.Abs(p.x) <= 0.57f) ||
                             (p.y <= 0f && radius >= 0.31f && radius <= 0.57f)
                     };
@@ -309,14 +322,6 @@ namespace BlockDodge
             }
         }
 
-        private void ShowEndlessResults()
-        {
-            string detail = "Dodged " + score + " hazards.   Best: " + EndlessBest +
-                "\nGems collected: " + runGemsCollected + "\nBalance: " + cosmeticGems + " gems";
-            ShowOverlay("RUN OVER", detail, "REVIVE FOR " + ReviveCost + " GEMS", ReviveEndlessRun,
-                "RUN AGAIN", StartRun, "MAIN MENU", ShowMainMenu, primaryInteractable: cosmeticGems >= ReviveCost);
-        }
-
         private void ReviveEndlessRun()
         {
             if (!endlessMode || state != State.GameOver || !TrySpendCosmeticGems(ReviveCost)) return;
@@ -330,10 +335,7 @@ namespace BlockDodge
             collectibleSpawnCooldown = 0f;
             state = State.Playing;
             UpdateScore();
-            scoreText.gameObject.SetActive(true);
-            bonusText.gameObject.SetActive(true);
             overlay.SetActive(false);
-            pauseButton.SetActive(true);
             PlayGameplaySound(GameplaySound.Revive);
         }
     }

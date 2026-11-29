@@ -45,7 +45,7 @@ namespace BlockDodge
             BeginThemedSubpage(rect, "SETTINGS");
             AddSettingRow(rect, 0, "SoundEffectsSetting", "Sound effects", "Hear menu and gameplay cues.", soundEffectsEnabled,
                 () => ToggleGameplaySetting(ref soundEffectsEnabled, SoundEffectsKey, ApplySoundSetting), () => soundEffectsEnabled);
-            AddSettingRow(rect, 1, "MusicSetting", "Music", "Hear each world's music during missions.", musicEnabled,
+            AddSettingRow(rect, 1, "MusicSetting", "Music", "Hear background music during play.", musicEnabled,
                 () => ToggleGameplaySetting(ref musicEnabled, MusicKey, UpdateMissionMusic), () => musicEnabled);
             AddSettingRow(rect, 2, "VibrationSetting", "Vibration", "Feel impacts on your phone.", vibrationEnabled,
                 () => ToggleGameplaySetting(ref vibrationEnabled, VibrationKey), () => vibrationEnabled);
@@ -129,8 +129,10 @@ namespace BlockDodge
         {
             UpdateMissionPlayUi();
             UpdateMissionArt();
+            UpdateEndlessArt();
+            UpdateEndlessUi();
             UpdateMissionMusic();
-            bool visible = controlHintsEnabled && state == State.Playing && (endlessMode || missionTipRemaining <= 0f);
+            bool visible = controlHintsEnabled && state == State.Playing && (endlessMode ? !EndlessNoticeVisible : missionTipRemaining <= 0f);
             if (controlHints != null && controlHints.activeSelf != visible) controlHints.SetActive(visible);
         }
 
