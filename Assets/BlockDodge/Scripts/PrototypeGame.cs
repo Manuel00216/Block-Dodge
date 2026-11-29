@@ -203,7 +203,9 @@ namespace BlockDodge
             seenPowerupHints = PlayerPrefs.GetInt(SeenPowerupHintsKey, 0);
             LoadGameplaySettings();
             SetupWorld();
+            SetupMissionArt();
             SetupGameplayAudio();
+            SetupMissionMusic();
             SetupUI();
             ShowMainMenu();
         }
@@ -359,8 +361,8 @@ namespace BlockDodge
             worldButtonColor = button;
             if (scoreText != null) scoreText.color = textColor;
             if (bonusText != null) bonusText.color = textColor;
-            if (leftControlHint != null) leftControlHint.color = textColor;
-            if (rightControlHint != null) rightControlHint.color = textColor;
+            if (leftControlHint != null) leftControlHint.color = worldIndex < WorldNames.Length ? MenuCream : textColor;
+            if (rightControlHint != null) rightControlHint.color = worldIndex < WorldNames.Length ? MenuCream : textColor;
             if (pauseButton != null) pauseButton.GetComponent<UnityEngine.UI.Image>().color = button;
         }
 
@@ -391,6 +393,7 @@ namespace BlockDodge
             powerupText.alignment = TextAlignmentOptions.MidlineLeft;
             SetupControlHints(root);
             pauseButton = MakeButton(root, "Pause", "II", new Vector2(0.77f, 0.89f), new Vector2(0.94f, 0.97f), Pause);
+            SetupMissionHud(root);
             overlay = new GameObject("Overlay", typeof(RectTransform), typeof(CanvasRenderer), typeof(UnityEngine.UI.Image));
             overlay.transform.SetParent(root, false);
             var overlayRect = overlay.GetComponent<RectTransform>();
@@ -858,31 +861,28 @@ namespace BlockDodge
 
         private void UpdateScore()
         {
-            scoreText.text = endlessMode ? "DODGED  " + score : "DODGED  " + score + " / " + levels[levelIndex].target;
-            bonusText.text = endlessMode
-                ? EndlessSectorNames[EndlessSectorIndex] + "\nPERSONAL BEST  " + Mathf.Max(EndlessBest, score)
-                : IsPerformanceStarWorld
-                ? "2 STARS " + StarThreshold(levelIndex, 2) + "  •  3 STARS " + StarThreshold(levelIndex, 3)
-                : "GEMS " + gemsCollected + "/" + GemGoal + "\nCHECKPOINTS " + checkpointsCollected + "/" + CheckpointGoal;
+            if (!endlessMode)
+            {
+                UpdateMissionDodgeCounter();
+                return;
+            }
+            scoreText.text = "DODGED  " + score;
+            bonusText.text = EndlessSectorNames[EndlessSectorIndex] + "\nPERSONAL BEST  " + Mathf.Max(EndlessBest, score);
         }
 
         private void ShowReady()
         {
+            ClearRunObjects();
             score = 0;
+            gemsCollected = checkpointsCollected = missionBonusTier = 0;
+            missionPickup.enabled = false;
             mapWorldIndex = levelIndex / LevelsPerWorld;
             ApplyWorldTheme(mapWorldIndex);
             state = State.Ready;
             pauseButton.SetActive(false);
-            scoreText.gameObject.SetActive(true);
-            bonusText.gameObject.SetActive(true);
-            string instructions = endlessMode
-                ? "Survive for as long as you can.\nThe hazards get tougher as your dodge count grows.\nPersonal best: " + EndlessBest
-                : IsPerformanceStarWorld
-                ? LevelNames[levelIndex] + "\nDodge " + levels[levelIndex].target + " hazards for 1 star.\n" +
-                  StarThreshold(levelIndex, 2) + " dodges = 2 stars  •  " + StarThreshold(levelIndex, 3) + " = 3 stars."
-                : LevelNames[levelIndex] + "\nDodge " + levels[levelIndex].target + " blocks.\nCatch 5 gems and reach 3 checkpoints.";
-            ShowOverlay(WorldNames[mapWorldIndex].ToUpperInvariant() + "  " + (levelIndex + 1), instructions, "PLAY", StartRun, "MAP", ShowMap);
-            UpdateScore();
+            scoreText.gameObject.SetActive(false);
+            bonusText.gameObject.SetActive(false);
+            ShowMissionReadyPanel();
         }
 
         private void StartRun()
@@ -892,6 +892,10 @@ namespace BlockDodge
             foreach (var block in blocks) if (block != null) Destroy(block.gameObject);
             blocks.Clear();
             score = 0; gemsCollected = 0; checkpointsCollected = 0; runGemsCollected = 0; waveNumber = 0;
+            missionBonusTier = 0;
+            missionTipRemaining = 0f;
+            missionPickup.enabled = false;
+            if (!endlessMode) missionBestAtStart = BestStars(levelIndex);
             ClearCollectibles();
             ResetEndlessPowerups();
             gemSpawnTimer = 1.5f;
@@ -906,9 +910,11 @@ namespace BlockDodge
             ClearInput();
             state = State.Playing;
             if (endlessMode) ApplyWorldTheme(EndlessThemeIndex);
-            scoreText.gameObject.SetActive(true);
+            scoreText.gameObject.SetActive(endlessMode);
             bonusText.gameObject.SetActive(endlessMode);
-            overlay.SetActive(false); pauseButton.SetActive(true);
+            overlay.SetActive(false);
+            pauseButton.SetActive(endlessMode);
+            if (levelIndex == 0) ShowMissionTipOnce(MissionMoveTip, "Hold the left or right side to move.");
         }
 
         private void Update()
@@ -924,7 +930,8 @@ namespace BlockDodge
                 return;
             }
             if (state == State.Map) AnimateMissionLockedLevel();
-            if (state == State.Map || state == State.Inventory || state == State.Settings || state == State.EndlessSelect || state == State.Ready && endlessMode)
+            if (state == State.Map || state == State.Inventory || state == State.Settings || state == State.EndlessSelect ||
+                state == State.Ready || MissionStageVisible && state != State.Playing)
                 AnimateSubpageFeedback();
             if (state != State.Playing) return;
             ReadInput();
@@ -993,9 +1000,18 @@ namespace BlockDodge
                         plannedVentX: x, plannedVentStart: VentWarningSeconds, plannedVentDuration: VentActiveSeconds)) continue;
                 }
                 ventLaneX = x;
-                ventWarning = MakeSprite("VolcanoVentWarning", new Vector2(x, -4.0f), new Vector2(0.20f, 0.70f), new Color(1f, 0.46f, 0.08f, 0.8f), 4);
-                AddVentCrack(ventWarning.transform, new Vector2(-0.20f, 0.18f), new Vector2(0.38f, 0.08f), -25f);
-                AddVentCrack(ventWarning.transform, new Vector2(0.18f, -0.12f), new Vector2(0.38f, 0.08f), 25f);
+                if (endlessMode)
+                {
+                    ventWarning = MakeSprite("VolcanoVentWarning", new Vector2(x, -4.0f), new Vector2(0.20f, 0.70f), new Color(1f, 0.46f, 0.08f, 0.8f), 4);
+                    AddVentCrack(ventWarning.transform, new Vector2(-0.20f, 0.18f), new Vector2(0.38f, 0.08f), -25f);
+                    AddVentCrack(ventWarning.transform, new Vector2(0.18f, -0.12f), new Vector2(0.38f, 0.08f), 25f);
+                }
+                else
+                {
+                    ventWarning = MakeSprite("VolcanoVentWarning", new Vector2(x, -3.86f), new Vector2(0.82f, 0.37f), new Color(1f, 0.72f, 0.48f), 4);
+                    ventWarning.GetComponent<SpriteRenderer>().sprite = missionChevron;
+                    ShowMissionTipOnce(MissionVentTip, "Move away from the marked floor before it erupts.");
+                }
                 ventWarningTimer = VentWarningSeconds;
                 return true;
             }
@@ -1024,8 +1040,12 @@ namespace BlockDodge
                     var collider = activeVent.AddComponent<BoxCollider2D>();
                     collider.isTrigger = true;
                     activeVent.AddComponent<EruptionHazard>();
-                    AddVentFlame(activeVent.transform, -0.18f, 0.14f);
-                    AddVentFlame(activeVent.transform, 0.16f, 0.28f);
+                    if (!endlessMode && MissionEruptionArt != null) ApplyMissionSprite(activeVent, MissionEruptionArt);
+                    else
+                    {
+                        AddVentFlame(activeVent.transform, -0.18f, 0.14f);
+                        AddVentFlame(activeVent.transform, 0.16f, 0.28f);
+                    }
                     activeVentTimer = VentActiveSeconds;
                     ventCooling = false;
                 }
@@ -1094,6 +1114,7 @@ namespace BlockDodge
             Color gemColor = endlessMode ? EndlessGemColors[EndlessSectorIndex] : new Color(1f, 0.80f, 0.08f);
             gem = MakeSprite(endlessMode ? "NeonGem" : "Gem", new Vector2(x, 6.6f), new Vector2(0.60f, 0.60f), gemColor, 3);
             gem.GetComponent<SpriteRenderer>().sprite = gemSprite;
+            ApplyMissionSprite(gem, MissionGemArt);
         }
 
         private bool TryFindCollectibleLane(out float lane)
@@ -1125,6 +1146,7 @@ namespace BlockDodge
             CollectibleMotion result = MoveFallingCollectible(gem, playerX, gemMagnetRemaining > 0f);
             if (result == CollectibleMotion.Caught)
             {
+                ShowMissionPickup(MissionGemArt, gem.transform.position);
                 Destroy(gem);
                 gem = null;
                 gemsCollected++;
@@ -1152,6 +1174,7 @@ namespace BlockDodge
                 Color ringColor = levelIndex >= LevelsPerWorld ? new Color(0.08f, 0.38f, 0.88f) : new Color(0.12f, 0.62f, 1f);
                 checkpoint = MakeSprite("Checkpoint", new Vector2(x, -3.95f), new Vector2(0.85f, 0.45f), ringColor, 1);
                 checkpoint.GetComponent<SpriteRenderer>().sprite = checkpointSprite;
+                ApplyMissionSprite(checkpoint, MissionCheckpointArt);
                 return;
             }
         }
@@ -1167,6 +1190,7 @@ namespace BlockDodge
         private void CollectCheckpoint(float playerX)
         {
             if (checkpoint == null || Mathf.Abs(playerX - checkpoint.transform.position.x) > 0.52f) return;
+            ShowMissionPickup(MissionCheckpointArt, checkpoint.transform.position);
             Destroy(checkpoint);
             checkpoint = null;
             checkpointsCollected++;
@@ -1270,16 +1294,26 @@ namespace BlockDodge
             secondWarningDirection = secondTumbleweed ? secondTumbleDirection : secondDirection;
             firstWarningTumbleweed = firstTumbleweed;
             secondWarningTumbleweed = secondTumbleweed;
-            firstIncomingWarning = MakeSprite("IncomingBlockWarning", new Vector2(first, 5.45f),
-                new Vector2(firstSlides ? 1.80f : 0.90f, 0.16f), firstSlides ? new Color(0.08f, 0.42f, 0.95f) :
-                    firstTumbleweed ? new Color(0.84f, 0.52f, 0.19f) : new Color(1f, 0.30f, 0.08f), 4);
+            firstIncomingWarning = CreateIncomingMarker(first, firstSlides, firstTumbleweed);
             if (!float.IsNaN(second))
-                secondIncomingWarning = MakeSprite("IncomingBlockWarning", new Vector2(second, 5.45f),
-                    new Vector2(secondSlides ? 1.80f : 0.90f, 0.16f), secondSlides ? new Color(0.08f, 0.42f, 0.95f) :
-                        secondTumbleweed ? new Color(0.84f, 0.52f, 0.19f) : new Color(1f, 0.30f, 0.08f), 4);
+                secondIncomingWarning = CreateIncomingMarker(second, secondSlides, secondTumbleweed);
             if (firstTumbleweed) firstTumbleweedPath = MakeTumbleweedPath(firstTumbleDirection);
             if (secondTumbleweed) secondTumbleweedPath = MakeTumbleweedPath(secondTumbleDirection);
+            if (firstSlides || secondSlides) ShowMissionTipOnce(MissionIceTip, "Ice blocks can slide. Watch the arrow.");
+            if (firstTumbleweed || secondTumbleweed) ShowMissionTipOnce(MissionTumbleweedTip, "Follow the sand streak to see where a tumbleweed is headed.");
             warningTimer = WarningDuration(firstTumbleweed || secondTumbleweed);
+        }
+
+        private GameObject CreateIncomingMarker(float x, bool slides, bool tumbles)
+        {
+            if (endlessMode)
+                return MakeSprite("IncomingBlockWarning", new Vector2(x, 5.45f),
+                    new Vector2(slides ? 1.80f : 0.90f, 0.16f), slides ? new Color(0.08f, 0.42f, 0.95f) :
+                        tumbles ? new Color(0.84f, 0.52f, 0.19f) : new Color(1f, 0.30f, 0.08f), 4);
+            var marker = MakeSprite("IncomingBlockWarning", new Vector2(x, 3.90f),
+                new Vector2(0.70f, 0.44f), slides ? new Color(0.69f, 0.90f, 1f) : new Color(1f, 0.78f, 0.55f), 4);
+            marker.GetComponent<SpriteRenderer>().sprite = missionChevron;
+            return marker;
         }
 
         private GameObject MakeTumbleweedPath(int direction)
@@ -1490,16 +1524,18 @@ namespace BlockDodge
             var obj = MakeSprite(tumbleweed ? "DesertTumbleweed" : slides ? "SlidingIceBlock" : "Block",
                 new Vector2(x, 6.6f), new Vector2(hazardSize, hazardSize), tumbleweed ? Color.white : blockColor, 1);
             if (tumbleweed) obj.GetComponent<SpriteRenderer>().sprite = tumbleweedSprite;
+            if (!endlessMode) ApplyMissionSprite(obj, missionObjects[tumbleweed ? 8 : world]);
+            Transform directionCue = null;
             if (slides)
             {
-                var stripe = new GameObject("SlideStripe");
-                stripe.transform.SetParent(obj.transform, false);
-                stripe.transform.localScale = new Vector3(0.70f, 0.12f, 0.1f);
-                stripe.transform.localPosition = new Vector3(0f, 0f, -0.01f);
-                var stripeRenderer = stripe.AddComponent<SpriteRenderer>();
-                stripeRenderer.sprite = square;
-                stripeRenderer.color = new Color(0.80f, 0.97f, 1f);
-                stripeRenderer.sortingOrder = 2;
+                var cue = MakeSprite(endlessMode ? "SlideStripe" : "Slide Direction", Vector2.zero,
+                    endlessMode ? new Vector2(0.70f, 0.12f) : new Vector2(0.55f, 0.55f), new Color(0.85f, 0.97f, 1f), 2);
+                cue.transform.SetParent(obj.transform, false);
+                if (!endlessMode)
+                {
+                    cue.GetComponent<SpriteRenderer>().sprite = missionChevron;
+                    directionCue = cue.transform;
+                }
             }
             var body = obj.AddComponent<Rigidbody2D>();
             body.bodyType = RigidbodyType2D.Kinematic;
@@ -1511,7 +1547,7 @@ namespace BlockDodge
             float slideSpeed = slides ? ActiveLevel.slideSpeed : 0f;
             float tumbleSpeed = tumbleweed ? slideDirection * TumbleweedHorizontalSpeed : 0f;
             block.Initialize(this, body, ActiveLevel.blockSpeed, slideSpeed, slideDirection, minX, maxX,
-                tumbleweed, tumbleSpeed);
+                tumbleweed, tumbleSpeed, directionCue);
             blocks.Add(block);
         }
 
@@ -1548,25 +1584,19 @@ namespace BlockDodge
         private void ShowPerformanceStarChoice(int stars)
         {
             state = State.BonusChoice;
+            missionBonusTier = stars;
             ClearInput();
             ClearIncomingWarning();
             pauseButton.SetActive(false);
-            string nextGoal = stars == 1
-                ? "Continue for 2 stars at " + StarThreshold(levelIndex, 2) + " dodges."
-                : "Continue for 3 stars at " + StarThreshold(levelIndex, 3) + " dodges.";
-            string detail = "You earned " + stars + " star" + (stars == 1 ? "" : "s") + ".\n" + nextGoal +
-                "\nHighest result: " + Mathf.Max(BestStars(levelIndex), stars) + " / 3 stars.";
-            string continueLabel = stars == 1 ? "CONTINUE" : "GO FOR 3 STARS";
-            ShowOverlay(stars == 1 ? "LEVEL GOAL REACHED" : "2 STARS REACHED", detail,
-                "FINISH LEVEL", () => FinishPerformanceLevel(stars), continueLabel, ContinueBonusRun, "MAP", ShowMap);
+            ShowMissionBonusPanel(stars);
         }
 
         private void ContinueBonusRun()
         {
             state = State.Playing;
             overlay.SetActive(false);
-            pauseButton.SetActive(true);
             ClearInput();
+            UpdateMissionDodgeCounter();
         }
 
         private void FinishPerformanceLevel(int stars)
@@ -1578,18 +1608,7 @@ namespace BlockDodge
             ClearIncomingWarning();
             ClearWorldHazards();
             pauseButton.SetActive(false);
-            int best = BestStars(levelIndex);
-            bool completedWorld = (levelIndex + 1) % LevelsPerWorld == 0;
-            int nextWorld = levelIndex / LevelsPerWorld + 1;
-            string title = completedWorld ? WorldNames[levelIndex / LevelsPerWorld].ToUpperInvariant() + " COMPLETE" : "LEVEL COMPLETE";
-            string message = completedWorld && nextWorld < WorldNames.Length
-                ? "\n" + WorldNames[nextWorld] + " preview is now unlocked!"
-                : completedWorld ? "\nYou cleared all 10 " + WorldNames[levelIndex / LevelsPerWorld] + " levels!" : "";
-            string detail = "Run stars: " + stars + " / 3\nBest stars: " + best + " / 3\nDodged " + score + " hazards." + message;
-            if (levelIndex + 1 < levels.Length)
-                ShowOverlay(title, detail, "NEXT LEVEL", NextLevel, "REPLAY", StartRun, "MAP", ShowMap);
-            else
-                ShowOverlay(title, detail, "MAP", ShowMap, "REPLAY", StartRun);
+            ShowMissionResult(stars);
         }
 
         private void CompleteLevel()
@@ -1600,24 +1619,8 @@ namespace BlockDodge
             ClearIncomingWarning();
             pauseButton.SetActive(false);
             int stars = 1 + (gemsCollected >= GemGoal ? 1 : 0) + (checkpointsCollected >= CheckpointGoal ? 1 : 0);
-            if (stars > BestStars(levelIndex))
-            {
-                PlayerPrefs.SetInt("BlockDodge.Level." + (levelIndex + 1) + ".Stars", stars);
-                PlayerPrefs.Save();
-            }
-            string detail = "Stars: " + stars + " / 3\n" +
-                (gemsCollected >= GemGoal ? "+" : "-") + " Gems: " + gemsCollected + "/" + GemGoal + "\n" +
-                (checkpointsCollected >= CheckpointGoal ? "+" : "-") + " Checkpoints: " + checkpointsCollected + "/" + CheckpointGoal;
-            bool completedWorld = (levelIndex + 1) % LevelsPerWorld == 0;
-            string title = completedWorld ? WorldNames[levelIndex / LevelsPerWorld].ToUpperInvariant() + " COMPLETE" : "LEVEL COMPLETE";
-            int nextWorld = levelIndex / LevelsPerWorld + 1;
-            string worldMessage = completedWorld && nextWorld < WorldNames.Length
-                ? "\n" + WorldNames[nextWorld] + " preview is now unlocked!"
-                : completedWorld ? "\nYou cleared all 10 " + WorldNames[levelIndex / LevelsPerWorld] + " levels!" : "";
-            if (levelIndex + 1 < levels.Length)
-                ShowOverlay(title, detail + worldMessage, "NEXT LEVEL", NextLevel, "REPLAY", StartRun, "MAP", ShowMap);
-            else
-                ShowOverlay(title, detail + worldMessage, "MAP", ShowMap, "REPLAY", StartRun);
+            SaveBestStars(levelIndex, stars);
+            ShowMissionResult(stars);
         }
 
         private void NextLevel()
@@ -1645,18 +1648,7 @@ namespace BlockDodge
             int stars = IsPerformanceStarWorld ? PerformanceStarsAtScore(score) : 0;
             if (stars > 0) SaveBestStars(levelIndex, stars);
             state = State.GameOver; ClearInput(); ClearIncomingWarning(); ClearWorldHazards(); pauseButton.SetActive(false);
-            if (IsPerformanceStarWorld)
-            {
-                string detail = stars > 0
-                    ? "Run ended at " + score + " dodges. Best stars saved: " + BestStars(levelIndex) + " / 3."
-                    : "Run ended at " + score + " dodges. Reach " + levels[levelIndex].target + " to clear this level.";
-                if (IsUnlocked(levelIndex + 1) && levelIndex + 1 < levels.Length)
-                    ShowOverlay("RUN OVER", detail, "NEXT LEVEL", NextLevel, "REPLAY", StartRun, "MAP", ShowMap);
-                else
-                    ShowOverlay("RUN OVER", detail, "PLAY AGAIN", StartRun, "MAP", ShowMap);
-                return;
-            }
-            ShowOverlay("GAME OVER", "Blocks dodged: " + score, "PLAY AGAIN", StartRun, "MAP", ShowMap);
+            ShowMissionResult(stars);
         }
         private void Pause()
         {
@@ -1665,7 +1657,7 @@ namespace BlockDodge
             if (endlessMode)
                 ShowOverlay("PAUSED", "Take your time.", "RESUME", Resume, "RESTART", StartRun, "DIFFICULTIES", ShowEndlessDifficulty);
             else
-                ShowOverlay("PAUSED", "Take your time.", "RESUME", Resume, "RESTART", StartRun, "MAP", ShowMap);
+                ShowMissionPausePanel();
         }
         private void Resume()
         {
@@ -1673,7 +1665,7 @@ namespace BlockDodge
             ClearInput();
             state = State.Playing;
             overlay.SetActive(false);
-            pauseButton.SetActive(true);
+            pauseButton.SetActive(endlessMode);
         }
         private void ClearInput() { controllingTouch = -1; mouseControls = false; moveDirection = 0; horizontalVelocity = 0; }
         private void OnApplicationPause(bool paused) { if (paused) Pause(); }
@@ -1688,6 +1680,7 @@ namespace BlockDodge
             if (tumbleweedSprite != null) { Destroy(tumbleweedSprite.texture); Destroy(tumbleweedSprite); }
             DestroyPowerupSprites();
             DestroyGameplayAudio();
+            ReleaseMissionArt();
             ReleaseMainMenuDecoration();
         }
     }
@@ -1718,15 +1711,19 @@ namespace BlockDodge
         private int slideDirection = 1;
         private bool tumbleweed;
         private float horizontalSpeed;
+        private Transform directionCue;
         public float Speed => speed;
         public void Initialize(PrototypeGame owner, Rigidbody2D rigidbody, float fallSpeed, float horizontalSlideSpeed,
-            int direction, float minX, float maxX, bool isTumbleweed = false, float tumbleweedHorizontalSpeed = 0f)
+            int direction, float minX, float maxX, bool isTumbleweed = false, float tumbleweedHorizontalSpeed = 0f,
+            Transform slideCue = null)
         {
             game = owner; body = rigidbody; speed = fallSpeed;
             slideSpeed = horizontalSlideSpeed; slideDirection = direction;
             slideMinX = minX; slideMaxX = maxX;
             tumbleweed = isTumbleweed;
             horizontalSpeed = tumbleweedHorizontalSpeed;
+            directionCue = slideCue;
+            UpdateDirectionCue();
         }
         public float PositionXAt(float seconds)
         {
@@ -1740,10 +1737,22 @@ namespace BlockDodge
             float nextX = PositionXAt(Time.fixedDeltaTime);
             if (tumbleweed) body.MoveRotation(body.rotation - horizontalSpeed * 150f * Time.fixedDeltaTime);
             if (slideSpeed > 0f)
-                slideDirection = PrototypeGame.PredictSlidingDirection(body.position.x, slideDirection, Time.fixedDeltaTime, slideSpeed, slideMinX, slideMaxX);
+            {
+                int direction = PrototypeGame.PredictSlidingDirection(body.position.x, slideDirection, Time.fixedDeltaTime, slideSpeed, slideMinX, slideMaxX);
+                if (direction != slideDirection)
+                {
+                    slideDirection = direction;
+                    UpdateDirectionCue();
+                }
+            }
             body.MovePosition(new Vector2(nextX, nextY));
             if (!scored && nextY < -4.45f) { scored = true; game.BlockPassed(this); }
             if (nextY < -6.5f) game.RemoveBlock(this);
+        }
+
+        private void UpdateDirectionCue()
+        {
+            if (directionCue != null) directionCue.localRotation = Quaternion.Euler(0f, 0f, 90f * slideDirection);
         }
     }
 }

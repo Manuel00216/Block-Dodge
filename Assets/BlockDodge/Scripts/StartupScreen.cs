@@ -18,7 +18,7 @@ namespace BlockDodge
         private const float IdleLoopSeconds = 5.04f;
         private const float BlinkStart = 2.23f;
         private const float BlinkDuration = 0.14f;
-        private const float MinimumDisplaySeconds = 5f;
+        private const float MinimumDisplaySeconds = 8f;
         private const float FillSpeed = 1.9f;
         private const float FadeSeconds = 0.30f;
         private const float GroundY = 0.205f;

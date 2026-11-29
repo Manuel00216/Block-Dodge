@@ -2,15 +2,15 @@
 
 ## Current phase
 
-The November 29 UI checkpoint is approved in Unity 6000.3.23f1. It includes the five-second startup, themed menus, the animated Endless Run screens, and the continuous 40-level Mission map with fog, crossings, and a themed locked-level dialog.
+The approved Mission gameplay checkpoint was verified in Unity 6000.3.23f1. It includes an eight-second startup, the continuous 40-level Mission map, themed and animated gameplay arenas, four world music loops, and updated level previews, pause screens, bonus choices, and results.
 
 ## Resume here
 
-1. Open the November 29 build on the realme RMX3263. Check that the Jungle at Dusk poster is visible for five seconds and fades to the themed main menu. Check the saved stars, gem count, and all five menu buttons on the device.
-2. Open Mission and check scrolling, world shortcuts, fog, and the locked-level dialog. Confirm previously earned stars and level unlocks. Then open Settings, change an option, and confirm it is still selected after reopening the app.
-3. Try Endless Easy, Normal, and Hard. Reach 30 dodges to see the first sector change. Check the pacing, pickups, and that the first revive costs 5 gems and the second costs 10. Buy and equip an animal when enough gems are available.
+1. Build an Android APK from the current checkpoint and install it on the realme RMX3263 as an in-place update. Check the eight-second startup, previously saved stars and gems, and unlocked Mission levels.
+2. Play Jungle 1 to review the clear and bonus goals, HUD, pause and resume, restart confirmation, and results. Check the map scroll and locked-level dialog.
+3. Check each world’s arena and music on the phone. Verify the sliding block cue in Ice Land, bonus targets in Desert, and the difference between Volcano’s distant eruption and its floor vent. Check that the Music toggle is independent of sound effects.
 
-The November 29 APK is installed on the realme as an in-place update. The desktop copy is `Builds/Android/BlockDodge-2026-11-29.apk`.
+The phone currently has the earlier November 29 APK (`Builds/Android/BlockDodge-2026-11-29.apk`). The latest Mission gameplay assets, music, and eight-second startup have been checked in Unity and await an Android build and device playtest.
 
 ## Completed
 
@@ -23,10 +23,10 @@ The November 29 APK is installed on the realme as an in-place update. The deskto
 - Verify screen layouts, safe areas and performance on more Android devices and on an iPhone.
 - Playtest Desert and Volcano levels on Android, then tune hazard timing and star thresholds from feedback.
 - Playtest the new main menu and Endless Run on Android, including Easy/Normal/Hard balance, sector changes, gem rewards and saved personal bests.
-- Confirm Mission level unlocks and saved stars remain intact after installing the Phase 9 update.
+- Confirm Mission level unlocks and saved stars remain intact after installing the latest Mission gameplay update.
 - Playtest buying and equipping animal characters with gems on Android.
 - Compare the first waves on each Endless difficulty, check the pace in a long run, and try the power-ups and revive prices.
-- Add finished illustrated Jungle and Ice Land backgrounds, a winding map path with numbered level nodes and star markers, and clearer art for hazards, gems and checkpoints.
+- Tune arena motion and music levels based on phone playtesting.
 - Verify saved progress after an app restart and preserve the existing phone progress.
 
 ## Known gaps
@@ -116,3 +116,5 @@ The November 29 APK is installed on the realme as an in-place update. The deskto
 2026-11-29 — Approved UI checkpoint. The startup plays for five seconds. The Endless Run picker and ready screen share a gently moving bat-hero Pig backdrop, and ready screens show difficulty, best score, and one control hint. The Mission map has three illustrated biome crossings, animated fog over locked worlds, and padlocks on locked nodes. Adjacent level centers have about 30% more vertical spacing. The new locked-level dialog shows the world or level requirement, dismisses at the same scroll position, and offers a shortcut to the next playable level. Unity confirmed the map retains 40 nodes and checked the dialog actions. The user reported the desktop version passed.
 
 2026-11-29 — Built `Builds/Android/BlockDodge-2026-11-29.apk` from Git checkpoint `33d2ac0` and installed it on the realme RMX3263 with `adb install -r`. Android reported a successful launch and retained the original installation date and app data directory. Device playtesting is next.
+
+2026-11-29 — Approved the Mission gameplay polish checkpoint. Added four illustrated arenas with world-specific hazards, moving scenery, and original music loops. Volcano has a distant animated eruption separate from the floor vent. Updated the level preview to separate the clear goal from bonus stars, simplified the Mission HUD, and restyled pause, retry, bonus choices, and results. Added an independent Music toggle. Unity Play Mode verified all four arenas and track selection, pause and resume, restart confirmation, the Level 21 bonus targets of 84 and 95, and the world unlock display. The startup minimum is eight seconds, with a measured Unity handoff at 8.04 seconds. The next step is an Android build and phone playtest.

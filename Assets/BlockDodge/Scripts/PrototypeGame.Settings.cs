@@ -28,6 +28,7 @@ namespace BlockDodge
         private void LoadGameplaySettings()
         {
             soundEffectsEnabled = PlayerPrefs.GetInt(SoundEffectsKey, 1) == 1;
+            musicEnabled = PlayerPrefs.GetInt(MusicKey, 1) == 1;
             vibrationEnabled = PlayerPrefs.GetInt(VibrationKey, 1) == 1;
             controlHintsEnabled = PlayerPrefs.GetInt(ControlHintsKey, 0) == 1;
             steadyWarnings = PlayerPrefs.GetInt(SteadyWarningsKey, 0) == 1;
@@ -44,13 +45,15 @@ namespace BlockDodge
             BeginThemedSubpage(rect, "SETTINGS");
             AddSettingRow(rect, 0, "SoundEffectsSetting", "Sound effects", "Hear menu and gameplay cues.", soundEffectsEnabled,
                 () => ToggleGameplaySetting(ref soundEffectsEnabled, SoundEffectsKey, ApplySoundSetting), () => soundEffectsEnabled);
-            AddSettingRow(rect, 1, "VibrationSetting", "Vibration", "Feel impacts on your phone.", vibrationEnabled,
+            AddSettingRow(rect, 1, "MusicSetting", "Music", "Hear each world's music during missions.", musicEnabled,
+                () => ToggleGameplaySetting(ref musicEnabled, MusicKey, UpdateMissionMusic), () => musicEnabled);
+            AddSettingRow(rect, 2, "VibrationSetting", "Vibration", "Feel impacts on your phone.", vibrationEnabled,
                 () => ToggleGameplaySetting(ref vibrationEnabled, VibrationKey), () => vibrationEnabled);
-            AddSettingRow(rect, 2, "ControlHintsSetting", "Control hints", "Show left and right during play.", controlHintsEnabled,
+            AddSettingRow(rect, 3, "ControlHintsSetting", "Control hints", "Show left and right during play.", controlHintsEnabled,
                 () => ToggleGameplaySetting(ref controlHintsEnabled, ControlHintsKey), () => controlHintsEnabled);
-            AddSettingRow(rect, 3, "SteadyWarningsSetting", "Steady warnings", "Stop warning lights and rings from pulsing.", steadyWarnings,
+            AddSettingRow(rect, 4, "SteadyWarningsSetting", "Steady warnings", "Stop warning lights and rings from pulsing.", steadyWarnings,
                 () => ToggleGameplaySetting(ref steadyWarnings, SteadyWarningsKey), () => steadyWarnings);
-            AddSettingRow(rect, 4, "KeepAwakeSetting", "Keep screen awake", "Keep your display on in Block Dodge.", keepScreenAwake,
+            AddSettingRow(rect, 5, "KeepAwakeSetting", "Keep screen awake", "Keep your display on in Block Dodge.", keepScreenAwake,
                 () => ToggleGameplaySetting(ref keepScreenAwake, KeepAwakeKey, ApplyScreenAwakeSetting), () => keepScreenAwake);
             MakeSubpageFooter(rect, "SettingsBack", ShowMainMenu);
         }
@@ -58,8 +61,8 @@ namespace BlockDodge
         private void AddSettingRow(RectTransform parent, int row, string name, string title, string description,
             bool enabled, UnityEngine.Events.UnityAction onToggle, System.Func<bool> isOn)
         {
-            float top = 0.815f - row * 0.127f;
-            var card = MakeSubpageCard(parent, name, new Vector2(0.06f, top - 0.106f), new Vector2(0.94f, top),
+            float top = 0.835f - row * 0.114f;
+            var card = MakeSubpageCard(parent, name, new Vector2(0.06f, top - 0.101f), new Vector2(0.94f, top),
                 new Color32(35, 122, 116, 255), new Color32(13, 45, 61, 255), onToggle);
             var rect = card.Face;
             var label = MakeMenuLabel(rect, "Name", title, 29, MenuCream,
@@ -124,7 +127,10 @@ namespace BlockDodge
 
         private void LateUpdate()
         {
-            bool visible = controlHintsEnabled && state == State.Playing;
+            UpdateMissionPlayUi();
+            UpdateMissionArt();
+            UpdateMissionMusic();
+            bool visible = controlHintsEnabled && state == State.Playing && (endlessMode || missionTipRemaining <= 0f);
             if (controlHints != null && controlHints.activeSelf != visible) controlHints.SetActive(visible);
         }
 
