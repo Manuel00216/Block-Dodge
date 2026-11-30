@@ -1,0 +1,624 @@
+fileFormatVersion: 2
+guid: 9e8da71947497ae4ca19c6d7ee40dbb5
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1857590746965960288
+    second: BlockDodgeAppIconForeground_0
+  - first:
+      213: 5617202938509679212
+    second: BlockDodgeAppIconForeground_1
+  - first:
+      213: -4631126161794771644
+    second: BlockDodgeAppIconForeground_2
+  - first:
+      213: 8304004172787505557
+    second: BlockDodgeAppIconForeground_3
+  - first:
+      213: 3902929262053759366
+    second: BlockDodgeAppIconForeground_4
+  - first:
+      213: 750258645163793511
+    second: BlockDodgeAppIconForeground_5
+  - first:
+      213: -2800593793111446925
+    second: BlockDodgeAppIconForeground_6
+  - first:
+      213: -8770450920559454629
+    second: BlockDodgeAppIconForeground_7
+  - first:
+      213: -8942166792114283809
+    second: BlockDodgeAppIconForeground_8
+  - first:
+      213: 2759176782618791593
+    second: BlockDodgeAppIconForeground_9
+  - first:
+      213: 1928293074798382384
+    second: BlockDodgeAppIconForeground_10
+  - first:
+      213: -8976770752742946179
+    second: BlockDodgeAppIconForeground_11
+  - first:
+      213: 2562615396861205714
+    second: BlockDodgeAppIconForeground_12
+  - first:
+      213: 6975222729738158010
+    second: BlockDodgeAppIconForeground_13
+  - first:
+      213: -5524983245927483410
+    second: BlockDodgeAppIconForeground_14
+  - first:
+      213: 7775528713288791287
+    second: BlockDodgeAppIconForeground_15
+  - first:
+      213: -4608554243807313044
+    second: BlockDodgeAppIconForeground_16
+  - first:
+      213: 936231351833878131
+    second: BlockDodgeAppIconForeground_17
+  - first:
+      213: 1517674748325703856
+    second: BlockDodgeAppIconForeground_18
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: BlockDodgeAppIconForeground_0
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 0
+        width: 1195
+        height: 1236
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06665f241fc77c910800000000000000
+      internalID: 1857590746965960288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeAppIconForeground_1
+      rect:
+        serializedVersion: 2
+        x: 758
+        y: 1175
+        width: 27
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6a5625bf4054fd40800000000000000
+      internalID: 5617202938509679212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeAppIconForeground_2
+      rect:
+        serializedVersion: 2
+        x: 854
+        y: 1222
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4455438ea4feabfb0800000000000000
+      internalID: -4631126161794771644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeAppIconForeground_3
+      rect:
+        serializedVersion: 2
+        x: 943
+        y: 1191
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5995c547ccfbd3370800000000000000
+      internalID: 8304004172787505557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeAppIconForeground_4
+      rect:
+        serializedVersion: 2
+        x: 727
+        y: 1158
+        width: 16
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68911383c7df92630800000000000000
+      internalID: 3902929262053759366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeAppIconForeground_5
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 1155
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76c57a24344796a00800000000000000
+      internalID: 750258645163793511
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeAppIconForeground_6
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 1156
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37aad6988ca4229d0800000000000000
+      internalID: -2800593793111446925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeAppIconForeground_7
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 1122
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b565e080b59194680800000000000000
+      internalID: -8770450920559454629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeAppIconForeground_8
+      rect:
+        serializedVersion: 2
+        x: 965
+        y: 1126
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdadbb12eaa07e380800000000000000
+      internalID: -8942166792114283809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeAppIconForeground_9
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 1092
+        width: 12
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ae8f704aa09a4620800000000000000
+      internalID: 2759176782618791593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeAppIconForeground_10
+      rect:
+        serializedVersion: 2
+        x: 1027
+        y: 1068
+        width: 13
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03d0432c55ca2ca10800000000000000
+      internalID: 1928293074798382384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeAppIconForeground_11
+      rect:
+        serializedVersion: 2
+        x: 239
+        y: 915
+        width: 19
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7a04a4bf8a1c6380800000000000000
+      internalID: -8976770752742946179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeAppIconForeground_12
+      rect:
+        serializedVersion: 2
+        x: 1117
+        y: 821
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2dcdbd9402d309320800000000000000
+      internalID: 2562615396861205714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeAppIconForeground_13
+      rect:
+        serializedVersion: 2
+        x: 565
+        y: 112
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: abff54bcd18fcc060800000000000000
+      internalID: 6975222729738158010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeAppIconForeground_14
+      rect:
+        serializedVersion: 2
+        x: 571
+        y: 103
+        width: 15
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee7f18ca2015353b0800000000000000
+      internalID: -5524983245927483410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeAppIconForeground_15
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 105
+        width: 9
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f4bd601b2a38eb60800000000000000
+      internalID: 7775528713288791287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeAppIconForeground_16
+      rect:
+        serializedVersion: 2
+        x: 641
+        y: 93
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c630fb915502b00c0800000000000000
+      internalID: -4608554243807313044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeAppIconForeground_17
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 83
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37e54a144792efc00800000000000000
+      internalID: 936231351833878131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlockDodgeAppIconForeground_18
+      rect:
+        serializedVersion: 2
+        x: 601
+        y: 0
+        width: 124
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b0b882842ddf0510800000000000000
+      internalID: 1517674748325703856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      BlockDodgeAppIconForeground_0: 1857590746965960288
+      BlockDodgeAppIconForeground_1: 5617202938509679212
+      BlockDodgeAppIconForeground_10: 1928293074798382384
+      BlockDodgeAppIconForeground_11: -8976770752742946179
+      BlockDodgeAppIconForeground_12: 2562615396861205714
+      BlockDodgeAppIconForeground_13: 6975222729738158010
+      BlockDodgeAppIconForeground_14: -5524983245927483410
+      BlockDodgeAppIconForeground_15: 7775528713288791287
+      BlockDodgeAppIconForeground_16: -4608554243807313044
+      BlockDodgeAppIconForeground_17: 936231351833878131
+      BlockDodgeAppIconForeground_18: 1517674748325703856
+      BlockDodgeAppIconForeground_2: -4631126161794771644
+      BlockDodgeAppIconForeground_3: 8304004172787505557
+      BlockDodgeAppIconForeground_4: 3902929262053759366
+      BlockDodgeAppIconForeground_5: 750258645163793511
+      BlockDodgeAppIconForeground_6: -2800593793111446925
+      BlockDodgeAppIconForeground_7: -8770450920559454629
+      BlockDodgeAppIconForeground_8: -8942166792114283809
+      BlockDodgeAppIconForeground_9: 2759176782618791593
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
