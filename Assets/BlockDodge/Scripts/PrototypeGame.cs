@@ -127,6 +127,9 @@ namespace BlockDodge
         private Rect lastSafeArea;
         private Vector2Int lastScreenSize;
         private Camera gameCamera;
+        private float HazardSpawnY => gameCamera != null
+            ? gameCamera.transform.position.y + gameCamera.orthographicSize + HazardSpawnClearance
+            : 6.6f;
         private SpriteRenderer groundRenderer;
         private SpriteRenderer playerRenderer;
         private int mapWorldIndex;
@@ -135,7 +138,8 @@ namespace BlockDodge
         public const float PlayerY = -3.6f;
         private const float PlayerHalfWidth = 0.38f;
         private const float ArenaHalfWidth = 2.6f;
-        private const float GemBlockSeparation = 1.3f;
+        private const float HazardSpawnClearance = 0.5f;
+        private const float HazardPathBottomY = -6.0f;
         private const float GemFallSpeed = 4f;
         private const float TumbleweedWarningSeconds = 0.9f;
         private const float TumbleweedHorizontalSpeed = 1.15f;
@@ -1071,7 +1075,7 @@ namespace BlockDodge
         {
             if (!TryFindCollectibleLane(out float x)) return;
             Color gemColor = endlessMode ? EndlessGemColors[EndlessSectorIndex] : new Color(1f, 0.80f, 0.08f);
-            gem = MakeSprite(endlessMode ? "NeonGem" : "Gem", new Vector2(x, 6.6f), new Vector2(0.60f, 0.60f), gemColor, 3);
+            gem = MakeSprite(endlessMode ? "NeonGem" : "Gem", new Vector2(x, HazardSpawnY), new Vector2(0.60f, 0.60f), gemColor, 3);
             gem.GetComponent<SpriteRenderer>().sprite = gemSprite;
             ApplyMissionSprite(gem, MissionGemArt);
         }
@@ -1079,19 +1083,13 @@ namespace BlockDodge
         private bool TryFindCollectibleLane(out float lane)
         {
             int start = Random.Range(0, 22);
+            float arrival = (HazardSpawnY - PlayerY) / GemFallSpeed;
+            float goalStart = Mathf.Max(0f, arrival - 0.12f);
+            float goalEnd = arrival + 0.12f;
             for (int i = 0; i < 22; i++)
             {
                 float x = -2.1f + ((start + i) % 22) * 0.2f;
-                bool clear = true;
-                foreach (var block in blocks)
-                {
-                    if (block != null && Mathf.Abs(block.transform.position.x - x) < GemBlockSeparation)
-                    {
-                        clear = false;
-                        break;
-                    }
-                }
-                if (!clear || !HasSafeRoute(float.NaN, float.NaN, x, 2.4f, 2.7f, 0.5f)) continue;
+                if (!HasSafeRoute(float.NaN, float.NaN, x, goalStart, goalEnd, 0.5f)) continue;
                 lane = x;
                 return true;
             }
@@ -1274,8 +1272,10 @@ namespace BlockDodge
 
         private GameObject MakeTumbleweedPath(int direction)
         {
-            Vector2 start = new Vector2(TumbleweedStartX(direction), 6.6f);
-            Vector2 end = new Vector2(start.x + direction * TumbleweedHorizontalSpeed * 3f, -6.0f);
+            Vector2 start = new Vector2(TumbleweedStartX(direction), HazardSpawnY);
+            float fallSpeed = Mathf.Max(0.01f, ActiveLevel.blockSpeed);
+            float flightTime = (start.y - HazardPathBottomY) / fallSpeed;
+            Vector2 end = new Vector2(start.x + direction * TumbleweedHorizontalSpeed * flightTime, HazardPathBottomY);
             Vector2 delta = end - start;
             GameObject path = MakeSprite("TumbleweedPathWarning", (start + end) * 0.5f,
                 new Vector2(0.12f, delta.magnitude), new Color(0.78f, 0.48f, 0.18f, 0.45f), 3);
@@ -1323,8 +1323,6 @@ namespace BlockDodge
             bool secondTumbleweed = false, int secondTumbleDirection = 1)
         {
             GameObject collectible = FallingCollectible;
-            if (collectible != null && (Mathf.Abs(collectible.transform.position.x - first) < GemBlockSeparation ||
-                (!float.IsNaN(second) && Mathf.Abs(collectible.transform.position.x - second) < GemBlockSeparation))) return false;
             if (!HasSafeRoute(first, second, float.NaN, 0f, 0f, 0f, firstSlides, firstDirection, secondSlides, secondDirection,
                 firstTumbleweed, firstTumbleDirection, secondTumbleweed, secondTumbleDirection)) return false;
 
@@ -1354,9 +1352,14 @@ namespace BlockDodge
             var next = new bool[SafetyCells, 2];
             int initial = Mathf.Clamp(Mathf.RoundToInt((playerBody.position.x + limit) / spacing), 0, SafetyCells - 1);
             reachable[initial, hasGoal ? 0 : 1] = true;
-            float warningLead = endlessMode ? WarningDuration(firstTumbleweed || secondTumbleweed) : 0f;
+            float warningLead = WarningDuration(firstTumbleweed || secondTumbleweed);
+            float pendingWarningLead = firstIncomingWarning != null ? warningTimer : 0f;
+            float horizon = Mathf.Max(SafetySteps * SafetyStep,
+                Mathf.Max(warningLead, pendingWarningLead) +
+                (HazardSpawnY - PlayerY) / Mathf.Max(0.01f, ActiveLevel.blockSpeed) + 0.5f);
+            int steps = Mathf.CeilToInt(horizon / SafetyStep);
 
-            for (int step = 1; step <= SafetySteps; step++)
+            for (int step = 1; step <= steps; step++)
             {
                 System.Array.Clear(next, 0, next.Length);
                 float time = step * SafetyStep;
@@ -1389,6 +1392,7 @@ namespace BlockDodge
             bool firstTumbleweed = false, int firstTumbleDirection = 1, bool secondTumbleweed = false, int secondTumbleDirection = 1,
             float plannedVentX = float.NaN, float plannedVentStart = 0f, float plannedVentDuration = 0f, float warningLead = 0f)
         {
+            float pendingWarningLead = firstIncomingWarning != null ? warningTimer : 0f;
             foreach (var block in blocks)
             {
                 if (block != null && HazardIntersects(playerX, time, block.PositionXAt(time),
@@ -1402,8 +1406,23 @@ namespace BlockDodge
                     firstSlides ? PlannedSlideX(first, firstDirection, fallingTime) : first;
                 float secondX = secondTumbleweed ? second + secondTumbleDirection * TumbleweedHorizontalSpeed * fallingTime :
                     secondSlides ? PlannedSlideX(second, secondDirection, fallingTime) : second;
-                if (HazardIntersects(playerX, fallingTime, firstX, 6.6f, speed, firstTumbleweed ? 0.38f : 0.425f) ||
-                    (!float.IsNaN(second) && HazardIntersects(playerX, fallingTime, secondX, 6.6f, speed, secondTumbleweed ? 0.38f : 0.425f))) return true;
+                if (HazardIntersects(playerX, fallingTime, firstX, HazardSpawnY, speed, firstTumbleweed ? 0.38f : 0.425f) ||
+                    (!float.IsNaN(second) && HazardIntersects(playerX, fallingTime, secondX, HazardSpawnY, speed, secondTumbleweed ? 0.38f : 0.425f))) return true;
+            }
+            float pendingFallTime = time - pendingWarningLead;
+            if (pendingFallTime >= 0f && firstIncomingWarning != null)
+            {
+                float speed = ActiveLevel.blockSpeed;
+                float pendingFirstX = firstWarningTumbleweed
+                    ? firstIncomingWarning.transform.position.x + firstWarningDirection * TumbleweedHorizontalSpeed * pendingFallTime
+                    : firstWarningSlides ? PlannedSlideX(firstIncomingWarning.transform.position.x, firstWarningDirection, pendingFallTime)
+                    : firstIncomingWarning.transform.position.x;
+                float pendingSecondX = secondIncomingWarning == null ? float.NaN : secondWarningTumbleweed
+                    ? secondIncomingWarning.transform.position.x + secondWarningDirection * TumbleweedHorizontalSpeed * pendingFallTime
+                    : secondWarningSlides ? PlannedSlideX(secondIncomingWarning.transform.position.x, secondWarningDirection, pendingFallTime)
+                    : secondIncomingWarning.transform.position.x;
+                if (HazardIntersects(playerX, pendingFallTime, pendingFirstX, HazardSpawnY, speed, firstWarningTumbleweed ? 0.38f : 0.425f) ||
+                    (!float.IsNaN(pendingSecondX) && HazardIntersects(playerX, pendingFallTime, pendingSecondX, HazardSpawnY, speed, secondWarningTumbleweed ? 0.38f : 0.425f))) return true;
             }
             if (!float.IsNaN(ventWarningXFor(time, plannedVentX, plannedVentStart, plannedVentDuration)))
             {
@@ -1467,7 +1486,6 @@ namespace BlockDodge
 
         private void CreateBlock(float x, bool slides = false, int slideDirection = 1, bool tumbleweed = false)
         {
-            if (FallingCollectible != null && Mathf.Abs(FallingCollectible.transform.position.x - x) < GemBlockSeparation) return;
             int world = endlessMode ? EndlessThemeIndex : levelIndex / LevelsPerWorld;
             Color blockColor = world >= 4
                 ? (slides ? new Color(0.15f, 0.92f, 1f) : world == 6 ? new Color(1f, 0.56f, 0.18f) : world == 7 ? new Color(0.20f, 0.92f, 0.52f) : world == 8 ? new Color(0.96f, 0.36f, 1f) : new Color(0.93f, 0.24f, 0.82f))
@@ -1478,7 +1496,7 @@ namespace BlockDodge
                 : new Color(0.54f, 0.30f, 0.16f);
             float hazardSize = tumbleweed ? 0.76f : 0.85f;
             var obj = MakeSprite(tumbleweed ? "DesertTumbleweed" : slides ? "SlidingIceBlock" : "Block",
-                new Vector2(x, 6.6f), new Vector2(hazardSize, hazardSize), tumbleweed ? Color.white : blockColor, 1);
+                new Vector2(x, HazardSpawnY), new Vector2(hazardSize, hazardSize), tumbleweed ? Color.white : blockColor, 1);
             if (tumbleweed) obj.GetComponent<SpriteRenderer>().sprite = tumbleweedSprite;
             if (!endlessMode) ApplyMissionSprite(obj, missionObjects[tumbleweed ? 8 : world]);
             else if (!tumbleweed && endlessCrate != null) obj.GetComponent<SpriteRenderer>().sprite = endlessCrate;

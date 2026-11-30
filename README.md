@@ -1,10 +1,10 @@
 # Block Dodge
 
-A portrait mobile arcade game where players dodge falling obstacles and progress through themed worlds. Android and iOS are planned.
+A portrait mobile arcade game where players dodge falling obstacles across four themed worlds or test their survival in Endless Run. Android is the current test platform; iOS builds require macOS and Xcode.
 
 ## Status
 
-Five playable prototype levels, a Jungle map and locally saved best stars are available in `Assets/Scenes/Prototype.unity`. Later levels, final art and broader device testing are planned. See [progress](docs/PROGRESS.md) and [roadmap](docs/ROADMAP.md).
+The Unity prototype includes 40 Mission levels across Jungle, Ice Land, Desert and Volcano; Easy, Normal and Hard Endless Run; ten animal characters; and locally saved progression, gems, settings and personal bests. The latest Android test APK was built locally and passed targeted Unity checks and Android packaging, but still needs installation and playtesting on a phone. See [progress](docs/PROGRESS.md), [testing](docs/TESTING.md) and [roadmap](docs/ROADMAP.md).
 
 ## Getting started
 

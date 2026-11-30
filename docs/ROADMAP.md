@@ -2,7 +2,7 @@
 
 - [x] Phase 1 — Create the 2D project, mobile configuration, repository and documentation.
 - [x] Phase 2 — Prototype touch movement, obstacles, collision, score, pause and retry.
-- [ ] Phase 3 — Five sequential placeholder levels and prototype star results are implemented. Finish warning cues, fairness checks and device validation.
+- [x] Phase 3 — First five sequential levels, dodge goals, prototype stars and save progression implemented. Later phases expanded the mission to 40 levels.
 - [x] Phase 4 — Jungle map and locally saved progression implemented; broader device validation continues in Phase 5.
 - [ ] Phase 5 — Validate safe paths, usability and balance with playtesting. The user reports the Jungle check passed; broader device and long-session coverage remains.
 - [x] Phase 6 — Complete Jungle levels 6–10. The user reports the Jungle 1–10 check passed; final art polish continues as a later presentation task.
@@ -13,15 +13,15 @@
   - Added warm Desert and dark rock/lava palettes, high-contrast hazards and clickable previews of locked worlds and levels. Browsing previews does not unlock stages.
   - Unity Play Mode verified all 40 level definitions, map previews, goals and star tiers; hazard collision and safe vent passage were checked. The Android APK is built; device balance playtesting remains.
   - Approved star system for the new worlds: award stars from dodge-performance thresholds, not collectible or checkpoint counts. Reaching the level-clear goal awards one star and unlocks the next level. Then offer Finish or Continue for more stars; if the player is hit after choosing Continue, keep the highest star tier already reached. The approved starting thresholds are 115% of the base dodge goal for two stars and 130% for three stars. Tune exact values by level during playtesting. Optional region mastery badges can celebrate learning the Desert and Volcano signature hazards, and should not block level progression; badge details remain for brainstorming.
-  - Approved working hazard concepts: Desert uses diagonal rolling tumbleweeds; Volcano uses timed floor-vent eruptions. Warning appearance, timing, and safe-pattern rules still need design.
+  - Implemented hazard concepts: Desert uses diagonal rolling tumbleweeds with a path cue; Volcano uses floor-vent warnings, eruptions and cooldowns. Timing and safe-pattern rules need further device playtesting.
   - Map requirement: world categories remain clickable so players can preview all ten levels in each region, including locked levels and their unlock requirements. Browsing a locked region never bypasses level unlocks.
   - Draft level-goal schedule for review (continuing the current Level 20 goal of 70): Desert 21–30: 73, 75, 77, 79, 81, 83, 85, 87, 89, 91; Volcano 31–40: 94, 96, 98, 100, 102, 104, 106, 108, 110, 112. The approved 115% and 130% star tiers apply above each base goal. Keep the standard block density steady when first teaching a new hazard, then resume the gradual ramp.
   - Starting timings: tumbleweed sand-streak warning 0.9 seconds; vent crack/glow warning 1.0 second, eruption 0.8 seconds and cooling 0.35 seconds. These values are adjustable during playtesting.
 - [x] Phase 9 — Implemented a Main Menu for Mission, Endless Run, Inventory and Settings. Endless Run has Easy/Normal/Hard difficulty presets with separate personal bests and a Neon Void theme with six sectors that rotate every 30 dodges. Each sector changes its palette and gem tint, then emphasizes a different mix of the existing sliding, vent, tumbleweed and paired-block hazards. Inventory offers ten playable animal characters across both modes, starting with a free Pig. Gems, character unlocks, the equipped character, vibration and keep-screen-awake settings save locally. Device pacing and balance feedback remain.
   - Endless difficulty changes the opening waves and the rate at which obstacles accelerate. Shield, clock and gem magnet power-ups appear during play. Revives cost 5, 10, 15, 20, 25 gems and increase by 5 for each additional revive during the same run.
   - Settings saves separate options for sound effects, vibration, control hints, steady warnings and keeping the display awake.
-- [ ] Phase 10 — Test mobile devices and prepare release builds.
+- [ ] Phase 10 — Install the latest Android APK on the realme, validate saved progress and gameplay on devices, then prepare signed release builds. The November 30 test APK is built; ADB currently reports no connected phone.
 
-UI/art direction: use a winding map route with numbered level nodes, earned-star markers and a bright current-level marker; give each world an illustrated background with low visual contrast; keep hazards high contrast (dark navy static ice blocks, cyan sliding blocks with a direction stripe), and use distinct gold gems and blue checkpoint rings. Keep gameplay counters and instructions large and high contrast. Current world colors and hazard shapes are placeholders pending finished art.
+UI/art direction: the project now has a continuous winding map, four illustrated Mission environments, animated scenery, themed gameplay arenas and music. Continue checking legibility, motion comfort and contrast on different phone screens. Current art is prototype-quality and should receive a final art pass before release.
 
-First review milestone: playable Jungle levels, map, stars and persisted progress. The user reports the Jungle check passed. Keep checking fairness and save behavior on devices as new worlds are added.
+First review milestone: the user reports the Jungle levels passed. The mission map, stars and local progression now cover all four worlds. Keep checking fairness and save behavior on devices as new features are added.

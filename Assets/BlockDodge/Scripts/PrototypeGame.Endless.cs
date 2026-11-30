@@ -134,7 +134,7 @@ namespace BlockDodge
             }
             lastPowerup = choice;
             powerupKind = (Powerup)choice;
-            powerup = MakeSprite("Powerup " + powerupKind, new Vector2(x, 6.6f), new Vector2(0.75f, 0.75f), PowerupColors[choice], 3);
+            powerup = MakeSprite("Powerup " + powerupKind, new Vector2(x, HazardSpawnY), new Vector2(0.75f, 0.75f), PowerupColors[choice], 3);
             powerup.GetComponent<SpriteRenderer>().sprite = powerupSprites[choice];
             powerupSpawnRemaining = Random.Range(19f, 25f);
         }

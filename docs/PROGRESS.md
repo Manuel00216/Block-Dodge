@@ -2,15 +2,15 @@
 
 ## Current phase
 
-The approved Mission gameplay checkpoint was verified in Unity 6000.3.23f1. It includes an eight-second startup, the continuous 40-level Mission map, themed and animated gameplay arenas, four world music loops, and updated level previews, pause screens, bonus choices, and results.
+The approved Mission and Endless Run prototypes are implemented and build successfully with Unity 6000.3.23f1. The current work is gameplay fairness fixes and Android device validation.
 
 ## Resume here
 
-1. Build an Android APK from the current checkpoint and install it on the realme RMX3263 as an in-place update. Check the eight-second startup, previously saved stars and gems, and unlocked Mission levels.
-2. Play Jungle 1 to review the clear and bonus goals, HUD, pause and resume, restart confirmation, and results. Check the map scroll and locked-level dialog.
-3. Check each world’s arena and music on the phone. Verify the sliding block cue in Ice Land, bonus targets in Desert, and the difference between Volcano’s distant eruption and its floor vent. Check that the Music toggle is independent of sound effects.
+1. Reconnect the realme RMX3263 and install `Builds/Android/BlockDodge-GameplayFix-2026-11-30.apk` in place. Check that the eight-second startup and existing stars, gems, characters and unlocked levels are retained.
+2. Review Mission controls, warnings, collectible fairness, map navigation, world music, pause/resume and results on the phone.
+3. Play Endless on the phone and check sector transitions, power-ups, revive pricing and saved best scores. Then continue wider Android and iOS checks.
 
-The phone currently has the earlier November 29 APK (`Builds/Android/BlockDodge-2026-11-29.apk`). The latest Mission gameplay assets, music, and eight-second startup have been checked in Unity and await an Android build and device playtest.
+The latest APK was built and signature-verified on November 30, but ADB currently reports no connected devices, so this APK has not been installed. The last recorded phone install was `Builds/Android/BlockDodge-2026-11-29.apk`.
 
 ## Completed
 
@@ -31,12 +31,13 @@ The phone currently has the earlier November 29 APK (`Builds/Android/BlockDodge-
 
 ## Known gaps
 
-- Visuals remain placeholders. The map uses separate Jungle and Ice Land tabs, with Ice Land unlocked after Jungle 10. Ice levels use a cool blue palette; sliding hazards use a bright stripe and pre-spawn warning. Recommended art direction: a winding route map with numbered nodes, best-star markers and a clear current-level highlight; peaceful, low-contrast world scenery behind readable gameplay; dark navy stationary ice blocks and bright cyan sliding blocks with an arrow cue. The present backgrounds are color themes and simple shapes, not finished illustrations.
+- The game is still a prototype and needs broader device validation. Its continuous four-world map, illustrated Mission arenas, animated environments, soundtrack, Endless sectors and animal characters are implemented. Check visual readability, memory and frame pacing on physical devices before release.
 - The user reports Jungle levels 1–10 passed their check. Detailed level-by-level balance notes were not provided, so keep tuning open while adding more playtest feedback.
-- Ice Land desktop checks confirmed the saved scene contains 20 levels, the map locks Ice Land until Jungle is complete, Level 11 shows Snowfield and its 48-dodge goal, and a sliding obstacle moved horizontally during Play Mode. Broader obstacle fairness and mobile playtests remain.
-- Phase 8 adds clickable previews for all four world tabs and their locked level nodes; Desert levels 21–30 use warned diagonal tumbleweeds, while Volcano levels 31–40 use warned floor-vent eruptions. New-world stars use dodge thresholds and finish/continue choices; Jungle and Ice star rules remain unchanged. Desktop checks passed; Android device balance checks remain.
+- Ice Land levels 11–20 are implemented. Desktop checks confirmed the map locks Ice Land until Jungle is complete, Level 11 shows Snowfield and its 48-dodge goal, and a sliding obstacle moved during Play Mode. Broader obstacle fairness and mobile playtests remain.
+- The continuous map previews all four worlds and their locked level nodes. Desert levels 21–30 use warned diagonal tumbleweeds, while Volcano levels 31–40 use warned floor-vent eruptions. New-world stars use dodge thresholds and finish/continue choices; Jungle and Ice star rules remain unchanged. Desktop checks passed; Android device balance checks remain.
 - The route search is conservative and approximate. Initial tests passed, but longer playtests and broader device validation are needed.
-- Android offline builds succeeded using the project build script and an existing Gradle cache. Unity logs licensing handshake warnings despite reporting a successful build. iOS builds need macOS and Xcode and remain untested.
+- Android offline builds succeed using the existing Gradle cache. Unity can log a licensing handshake diagnostic while still reporting a successful build. iOS builds need macOS and Xcode and remain untested.
+- No automated gameplay test suite is present yet. Targeted Unity Play Mode checks and user-reported device checks are recorded below; broad balance and performance playtesting remains open.
 - During initial project setup, one console error and four warnings appeared; their details were not captured. Later sessions reported none.
 
 ## Last verified
@@ -118,3 +119,5 @@ The phone currently has the earlier November 29 APK (`Builds/Android/BlockDodge-
 2026-11-29 — Built `Builds/Android/BlockDodge-2026-11-29.apk` from Git checkpoint `33d2ac0` and installed it on the realme RMX3263 with `adb install -r`. Android reported a successful launch and retained the original installation date and app data directory. Device playtesting is next.
 
 2026-11-29 — Approved the Mission gameplay polish checkpoint. Added four illustrated arenas with world-specific hazards, moving scenery, and original music loops. Volcano has a distant animated eruption separate from the floor vent. Updated the level preview to separate the clear goal from bonus stars, simplified the Mission HUD, and restyled pause, retry, bonus choices, and results. Added an independent Music toggle. Unity Play Mode verified all four arenas and track selection, pause and resume, restart confirmation, the Level 21 bonus targets of 84 and 95, and the world unlock display. The startup minimum is eight seconds, with a measured Unity handoff at 8.04 seconds. The next step is an Android build and phone playtest.
+
+2026-11-30 — Fixed audited gameplay fairness issues. Tumbleweed guides now use the obstacle’s actual fall speed and camera-relative spawn point; route checks include hazards already in their warning phase and account for their warning delay; reachable collectible lanes are no longer discarded solely because passed blocks remain nearby; and warned obstacles are no longer silently canceled by a collectible. Blocks, gems and power-ups spawn above the visible camera on tall layouts. Targeted Unity Play Mode checks passed. Built and signature-verified `Builds/Android/BlockDodge-GameplayFix-2026-11-30.apk` (Android package `com.DefaultCompany.urp_2d`, target SDK 36). ADB had no connected device, so phone installation and playtesting remain pending.
